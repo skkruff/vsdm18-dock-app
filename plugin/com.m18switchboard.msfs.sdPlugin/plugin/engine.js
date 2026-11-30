@@ -698,6 +698,10 @@ class ProfileEngine {
       if (!key || !key.press) return;
       if (pressing && pressing.kind === 'taphold') {
         if (!pressing.held && key.press.tap !== undefined) this._runAction(slot, key, key.press.tap);
+        // A spring-loaded position held as the hold action goes back when let go (user report
+        // 2026-11-30: its On release was never sent).
+        const h = key.press.hold;
+        if (pressing.held && h && !Array.isArray(h) && typeof h.hold === 'number' && h.release !== undefined) this._act(key, h, 'up');
         return;
       }
       if (!Array.isArray(key.press) && key.press.release !== undefined) this._act(key, key.press, 'up');

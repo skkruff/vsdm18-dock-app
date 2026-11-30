@@ -833,6 +833,20 @@ const text = uri => decodeURIComponent(uri);
     eE.keyDown(1); eE.keyUp(1);
     assert.deepStrictEqual(simE.sent.splice(0), [{ event: 'COM_STBY_RADIO_SWAP', value: 0 }], 'without On release: nothing when let go');
   }
+  // A spring-loaded hold action sends its On release when let go (user report 2026-11-30).
+  {
+    const simH = new FakeSim({});
+    const prof = { id: 'h', fallback: true, pages: [{ name: 'P', keys: {
+      0: { type: 'switch', label: 'DEICE', press: { tap: { cycle: [0, 1], var: { var: 'L:DEICE', unit: 'number' } }, hold: { hold: 2, release: 0, var: { var: 'L:DEICE', unit: 'number' } }, holdMs: 30 } },
+    } }] };
+    const eH = new ProfileEngine({ redrawMs: 0, sim: simH, display: { image() {}, title() {}, alert() {} }, profiles: [prof], renderer: new Renderer(null), announceMs: 1, announceAircraftMs: 1 });
+    eH.start();
+    simH.emit('connected');
+    simH.emit('aircraft', { title: 'X', atcModel: '', path: 'x' });
+    await new Promise(r => setTimeout(r, 30));
+    eH.keyDown(0); await new Promise(r => setTimeout(r, 60)); eH.keyUp(0);
+    assert.deepStrictEqual((simH.varSets || []).map(x => x[1]), [2, 0], 'held at 2, back to 0 on release');
+  }
   // Sim paused (user, 2026-11-01): 1 in any pause, from Pause_EX1; unknown until reported.
   {
     const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));

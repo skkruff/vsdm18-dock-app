@@ -473,6 +473,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(file().pages[file().pages.length - 1].keys['0'].border, true);
     await page.uncheck(`${fld('look', 'Border')} input`);
     await save();
+    // Level bar on a readout (user, 2026-11-30), with its own ends.
+    await page.click(slot(14));
+    await page.click('#inspector button:has-text("Add key")');
+    await page.selectOption('#inspector select >> nth=0', 'readout');
+    await page.selectOption(`${fld('info', 'Source')} select`, 'var');
+    await page.fill('#inspector input[placeholder="e.g. NAV ACTIVE FREQUENCY:1"]', 'FUEL LEFT QUANTITY');
+    await page.keyboard.press('Tab');
+    await page.check(`${fld('look', 'Level bar')} input`);
+    await page.fill(`${fld('look', 'Full at')} input`, '21.5');
+    await page.keyboard.press('Tab');
+    const fuelKey = await page.evaluate(() => S.profile.pages[S.page].keys[14]);
+    assert.deepStrictEqual([fuelKey.levelBar, fuelKey.levelMax, fuelKey.levelMin], [true, 21.5, undefined]);
+    await page.click(slot(0));
+
     // Level bar on a rotary (user, 2026-11-03): an On the key option; the state bar steps aside.
     await page.check(`${fld('look', 'Level bar')} input`);
     await page.waitForSelector(`${sec('look')} .dim-note:has-text("Replaced by the level bar")`);

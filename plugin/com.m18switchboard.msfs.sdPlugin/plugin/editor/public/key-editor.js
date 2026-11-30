@@ -106,7 +106,7 @@ function unusedFields(key) {
   if (key.type === 'readout' && key.logic) out.push(...['states', 'otherwise', 'sublabels', 'valueIcons', 'valueFaces', ...FORMAT].filter(f => key[f] !== undefined && f !== 'separator'));
   if (key.type === 'keypad' && key.separator !== undefined) out.push('separator');
   if (key.type === 'keypad' && key.border !== undefined) out.push('border');
-  if (key.type !== 'rotary' && key.levelBar !== undefined) out.push('levelBar');
+  if (!['rotary', 'readout'].includes(key.type)) out.push(...['levelBar', 'levelMin', 'levelMax'].filter(f => key[f] !== undefined));
   if (key.type === 'decor' || key.type === 'keypad') out.push(...['read', 'press', 'states', 'otherwise', 'sublabels', 'valueIcons', 'valueFaces'].filter(f => key[f] !== undefined));
   return [...new Set(out)];
 }
@@ -254,13 +254,18 @@ function lookSection(key, slot) {
     out.push(el('h4', {}, 'On the key'));
     if (!key.logic) {
       out.push(dimmed(tick('Show value', !key.hideValue, v => { if (v) delete key.hideValue; else key.hideValue = true; }, 'The number (or its text per value)'), faced));
-      if (key.type === 'rotary') {
-        const range = levelRangeOf(key);
-        out.push(dimmed(tick('Level bar', key.levelBar, v => { if (v) key.levelBar = true; else delete key.levelBar; },
-          `A bar filled by the value, from ${range.min} (empty) to ${range.max} (full): the step's minimum and maximum`), faced));
+      // Level bar (rotaries 2026-11-17, readouts 2026-11-30): filled by the value between its ends;
+      // a rotary's ends default to its step's minimum and maximum.
+      const stepRange = levelRangeOf({ press: key.press });
+      out.push(dimmed(tick('Level bar', key.levelBar, v => { if (v) key.levelBar = true; else { delete key.levelBar; delete key.levelMin; delete key.levelMax; } },
+        'A bar filled by the value, between Empty at and Full at below'), faced));
+      if (key.levelBar && !faced) {
+        const end = (k, name, d) => field(name, input(key[k], v => { if (v === '' || isNaN(Number(v))) delete key[k]; else key[k] = Number(v); changed(); },
+          { type: 'number', placeholder: String(d) }), key.type === 'rotary' ? 'Empty: the step\'s limit' : 'Empty: ' + d);
+        out.push(end('levelMin', 'Empty at', stepRange.min), end('levelMax', 'Full at', stepRange.max));
       }
       out.push(dimmed(tick('State bar', key.stateBar, v => { if (v) key.stateBar = true; else delete key.stateBar; }, 'A bar coloured per value by the status bar column above (green, white, red, clear, or none)'),
-        faced || (key.type === 'rotary' && key.levelBar ? 'Replaced by the level bar' : '')));
+        faced || (key.levelBar ? 'Replaced by the level bar' : '')));
     }
     out.push(dimmed(tick('Separator', key.separator, v => { if (v) key.separator = true; else delete key.separator; }, 'A line under the label (its colour is in Key Appearance Defaults)'), faced && 'Set in the custom face'));
     out.push(borderTick(key));
@@ -591,7 +596,8 @@ function keypadKeyEditor(box, key, slot) {
   inspectorTail(box, key, slot);
 }
 
-// The range a rotary's level bar shows (engine.js levelRange): its step actions' min and max.
+// The range a level bar shows (engine.js levelRange): the key's Empty at / Full at, else its step
+// actions' min and max, else 0-100.
 function levelRangeOf(key) {
   const acts = [];
   const walk = p => { if (!p) return; if (Array.isArray(p)) return p.forEach(walk); if (isTapHoldPress(p)) { walk(p.tap); walk(p.hold); return; } acts.push(p); };
@@ -599,7 +605,7 @@ function levelRangeOf(key) {
   const steps = acts.filter(a => a.step !== undefined);
   const min = steps.map(a => a.min).find(n => typeof n === 'number');
   const max = steps.map(a => a.max).find(n => typeof n === 'number');
-  return { min: min ?? 0, max: max ?? 100 };
+  return { min: key.levelMin ?? min ?? 0, max: key.levelMax ?? max ?? 100 };
 }
 
 // A white outline round the whole key on the automatic look (user, 2026-11-15). A custom face has

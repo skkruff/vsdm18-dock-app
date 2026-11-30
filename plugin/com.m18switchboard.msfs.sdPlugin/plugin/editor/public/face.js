@@ -55,7 +55,7 @@ function defaultFaceLayers(key) {
   const switchLabel = () => (key.separator ? stacked(10, barY - 8) : [centred(10, subl ? barY * 0.78 - 15 : barY - 10), sub()]);
   // Nothing but the label: 65 where it fits (render.js LABEL_ONLY_SIZE).
   const buttonLabel = () => (key.separator ? stacked(10, 134) : subl ? [centred(10, 90), sub(104)] : [centred(10, 134, 65), sub(104)]);
-  const levelBar = key.type === 'rotary' && key.levelBar;
+  const levelBar = (key.type === 'rotary' || key.type === 'readout') && key.levelBar;
   if ((key.type === 'readout' || key.type === 'rotary') && !key.logic && (key.hideValue || key.stateBar || levelBar)) {
     // As the automatic look draws it with the value hidden and / or a state bar (or a rotary's
     // level bar in its place).

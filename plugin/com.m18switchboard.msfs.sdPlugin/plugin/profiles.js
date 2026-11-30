@@ -109,6 +109,8 @@ function validate(profile, file) {
       if (!KEY_TYPES.includes(key.type)) errors.push(`${where}: type must be one of ${KEY_TYPES.join(', ')}`);
       if (key.type === 'readout' && !key.read && !key.logic) errors.push(`${where}: a readout needs a source or state logic`);
       if (key.type === 'decor' && (key.read || key.press)) errors.push(`${where}: a decorative key has no source or press action`);
+      for (const k of ['levelMin', 'levelMax']) if (key[k] !== undefined && typeof key[k] !== 'number') errors.push(`${where}: ${k === 'levelMin' ? 'level bar "empty at"' : 'level bar "full at"'} must be a number`);
+      if (typeof key.levelMin === 'number' && key.levelMin === key.levelMax) errors.push(`${where}: level bar "empty at" and "full at" must differ`);
       if (key.read) errors.push(...sourceProblems(key.read).map(m => `${where}: source ${m}`));
       if (key.logic) errors.push(...logicProblems(key.logic).map(m => `${where}: state logic: ${m}`));
       const faces = [['face', key.face], ...Object.entries(key.valueFaces || {}).map(([v, f]) => [`face for value ${v}`, f]),

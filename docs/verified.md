@@ -58,6 +58,8 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-11-30, unit + editor tests: Level bar on readouts, with Empty at / Full at (also on rotaries,
+  over their step's limits). User's choice on the windshield deice switch: annunciation only.
 - 2026-11-30, user report: a spring-loaded "hold a position" used as the Hold action of a tap /
   hold key never sent its On release value. Fixed (engine test). Separately, the aircraft (windshield
   deice switch, `L:var_WindshieldDeiceSwitch`) puts a written 2 back to 0 at once: its own code

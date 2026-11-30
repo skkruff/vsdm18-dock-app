@@ -316,6 +316,20 @@ const text = uri => decodeURIComponent(uri);
     assert.strictEqual(bars(text(engine.keyImage({ ...eng, states: { 1: 'on' }, otherwise: 'none' }, 7))), 0, 'Other values: none');
     assert.doesNotThrow(() => validate({ id: 'n', fallback: true, pages: [{ keys: { 0: eng, 1: { type: 'readout', logic: { steps: [{ when: [{ read: { input: 'E' } }], look: 'on' }], otherwise: { look: 'none' } } } } }] }, 'n.json'));
   }
+  // Level bar on a readout (user, 2026-11-30): its own Empty at / Full at.
+  {
+    const { levelRange } = require(path.join(pluginDir, 'plugin', 'engine'));
+    const { style } = require(path.join(pluginDir, 'plugin', 'render'));
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    const fuel = { type: 'readout', label: 'FUEL', read: { var: 'FUEL LEFT QUANTITY', unit: 'gallons' }, levelBar: true, levelMin: 0, levelMax: 21.5 };
+    assert.deepStrictEqual(levelRange(fuel), { min: 0, max: 21.5 });
+    assert.deepStrictEqual(levelRange({ ...fuel, levelMin: undefined, levelMax: undefined }), { min: 0, max: 100 }, 'readout without ends: 0-100');
+    assert.deepStrictEqual(levelRange({ type: 'rotary', levelMax: 50, press: { step: 1, min: 0, max: 80 } }), { min: 0, max: 50 }, 'a rotary\'s own end wins over its step');
+    const svg = text(engine.keyImage(fuel, 10.75));
+    const xs = [...svg.match(/<path d="(M[^"]+)" fill="[^"]+"\/>/)[1].matchAll(/[ML]([\d.]+) [\d.]+/g)].map(q => +q[1]);
+    assert.ok(Math.abs(Math.max(...xs) - (style.bar.x + style.bar.w / 2)) < 0.6, 'half full at 10.75 of 21.5');
+    assert.throws(() => validate({ id: 'l', fallback: true, pages: [{ keys: { 0: { ...fuel, levelMax: 0 } } }] }, 'l.json'), /must differ/);
+  }
   // Separator on any key type (user, 2026-11-03).
   {
     const { style } = require(path.join(pluginDir, 'plugin', 'render'));

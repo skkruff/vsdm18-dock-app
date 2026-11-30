@@ -64,6 +64,12 @@ function actionProblems(action, key) {
   }
   if (a.keys !== undefined) { try { parseShortcut(a.keys); } catch (e) { out.push(`keyboard shortcut "${a.keys}": ${e.message}`); } }
   if (a.event !== undefined && !a.event) out.push('"Send a sim event" needs the event\'s name');
+  // A sim event's value: a number, or up to five (user, 2026-12-01).
+  for (const k of ['value', 'release']) {
+    const v = a.event !== undefined ? a[k] : undefined;
+    if (v === undefined || typeof v === 'number') continue;
+    if (!Array.isArray(v) || !v.length || v.length > 5 || !v.every(n => typeof n === 'number')) out.push(`sim event ${k === 'value' ? 'value' : 'On release'} must be a number or a list of up to five numbers`);
+  }
   if ((a.cycle || a.step !== undefined || typeof a.hold === 'number' || a.set !== undefined)
     && !(a.input || key.read?.input || a.var?.var)) {
     out.push('cycle/step/hold/set need something to act on: an input event (read.input or press.input) or a simvar (press.var)');

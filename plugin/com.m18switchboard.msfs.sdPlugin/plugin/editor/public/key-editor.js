@@ -502,20 +502,24 @@ function actionEditor(key, a, set, { allowSpring = true, repeat = false } = {}) 
   if (kind === 'event') {
     const evInput = input(a.event, v => { a.event = v; changed(); }, { placeholder: 'e.g. BAROMETRIC' });
     box.append(field('Event', el('div', { class: 'inline' }, evInput,
-      el('button', { title: 'Click the control in the cockpit: the event it sends, with its value', on: { click: () => learnEventInto(evInput, c => {
+      el('button', { title: 'Click the control in the cockpit: the event it sends, with its values', on: { click: () => learnEventInto(evInput, c => {
         a.event = c.name;
-        if (c.value) a.value = c.value; else delete a.value;
+        if (c.params && c.params.length > 1) a.value = c.params.slice(0, 5);
+        else if (c.value) a.value = c.value; else delete a.value;
         changed(); renderInspector();
       }) } }, 'Learn'),
       el('button', { on: { click: () => browse('events', choice => { a.event = choice.name; if (choice.value !== undefined) a.value = choice.value; changed(); renderInspector(); }) } }, 'Browse…'),
       el('button', { title: 'Send it to the sim now, to see what it does', on: { click: async () => {
         try { await api('POST', '/api/send-event', { event: a.event, value: a.value }); status(`Sent ${a.event}`, 'good'); } catch (e) { status(e.message, 'bad'); }
       } } }, 'Send now'))));
-    box.append(field('Value', input(a.value, v => setA('value', num(v)), { type: 'number' })));
+    // One value, or several separated by commas (up to five: e.g. 16, 2 for a bus and a battery).
+    const vals = v => { const l = String(v).split(',').map(x => x.trim()).filter(x => x !== '').map(Number); return l.length && l.every(n => !Number.isNaN(n)) ? (l.length > 1 ? l.slice(0, 5) : l[0]) : undefined; };
+    const shown = v => (Array.isArray(v) ? v.join(', ') : v);
+    box.append(field('Value', input(shown(a.value), v => setA('value', vals(v)), { placeholder: 'e.g. 1, or 16, 2' }), 'Several values: separate them with commas (up to five)'));
     box.append(field('Toggle 1/0', el('input', { type: 'checkbox', checked: a.toggleValue ? true : null, on: { change: e => setA('toggleValue', e.target.checked || undefined) } })));
     // Sent again with this value when the dock key is let go (user, 2026-11-25), for events that
     // hold something while pressed. Only on a plain press: a tap acts on release already.
-    if (allowSpring) box.append(field('On release', input(a.release, v => setA('release', num(v)), { type: 'number', placeholder: 'nothing' }), 'Sends the event again with this value when you let go, e.g. 0 to let a starter go'));
+    if (allowSpring) box.append(field('On release', input(shown(a.release), v => setA('release', vals(v)), { placeholder: 'nothing' }), 'Sends the event again with this value when you let go, e.g. 0 to let a starter go'));
   }
   if (['cycle', 'step', 'set', 'spring'].includes(kind)) box.append(...actsOn(key, a));
   if (repeat && kind !== 'spring' && kind !== 'keypad') {

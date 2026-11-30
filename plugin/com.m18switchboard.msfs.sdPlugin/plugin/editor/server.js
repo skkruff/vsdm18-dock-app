@@ -112,12 +112,16 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
         resolve({ candidates: [...seen.values()] });
       };
       const timer = setTimeout(() => { stop(); reject(new Error('no event within 30 s')); }, LEARN_TIMEOUT_MS);
-      stop = sim.observeEvents(names, (name, value) => {
+      stop = sim.observeEvents(names, (name, value, params) => {
         if (!listening) { noise.add(name); return; }
         if (noise.has(name)) return;
         const s = seen.get(name) || { name, value, changes: 0, kind: 'event' };
-        // One click can be reported twice (plain and with parameters): keep a real value.
+        // One click can be reported twice (plain and with parameters): keep a real value. All its
+        // values too (e.g. 16, 2: a bus and a battery), trailing zeros dropped.
         if (value || !s.value) s.value = value;
+        const p = (params || [value]).slice();
+        while (p.length && !p[p.length - 1]) p.pop();
+        if (p.length > ((s.params || []).length)) s.params = p;
         s.changes++;
         seen.set(name, s);
         if (windowTimer) return;
@@ -244,7 +248,8 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
     ['POST', /^\/api\/send-event$/, async (m, req) => {
       const { event, value = 0 } = await readBody(req);
       if (!sim.connected) throw new Error('MSFS is not connected');
-      sim.send({ event, value: Number(value) || 0 });
+      // A number, or a list of up to five (user, 2026-12-01).
+      sim.send({ event, value: Array.isArray(value) ? value.slice(0, 5).map(n => Number(n) || 0) : Number(value) || 0 });
       return { ok: true };
     }],
     ['POST', /^\/api\/test-input$/, async (m, req) => {

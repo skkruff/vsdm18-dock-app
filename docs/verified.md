@@ -58,6 +58,13 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-01, user (sim, Black Square Caravan) with VarDetect, compared click vs dock: the cabin
+  light switch sends ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE 16, 2 and `L:var_CabinLights`
+  follows. Writing the L: var instead makes Black Square's catch-up code send CABIN_LIGHTS_SET /
+  LOGO_LIGHTS_SET (repeatedly, every ~60 ms) and, on off, switches circuits 59 / 60 off, which a
+  click never does: the source of the mismatch. Added (unit + editor tests, not yet in the sim):
+  sim events with up to five values (TransmitClientEvent_EX1), Learn fills them all, sim:explore
+  `event NAME 16 2`.
 - 2026-11-30, unit + editor tests: Level bar on readouts, with Empty at / Full at (also on rotaries,
   over their step's limits). User's choice on the windshield deice switch: annunciation only.
 - 2026-11-30, user report: a spring-loaded "hold a position" used as the Hold action of a tap /

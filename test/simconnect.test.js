@@ -16,6 +16,7 @@ class FakeHandle extends EventEmitter {
   clearDataDefinition(...a) { return this.rec('clearDataDefinition', a); }
   mapClientEventToSimEvent(...a) { return this.rec('mapClientEventToSimEvent', a); }
   transmitClientEvent(...a) { return this.rec('transmitClientEvent', a); }
+  transmitClientEventEx(...a) { return this.rec('transmitClientEventEx', a); }
   requestSystemState(...a) { return this.rec('requestSystemState', a); }
   enumerateInputEvents(...a) { return this.rec('enumerateInputEvents', a); }
   getInputEvent(...a) { return this.rec('getInputEvent', a); }
@@ -168,6 +169,12 @@ const C172_PATH = 'd:\\mfs2024\\official2024\\onestore\\asobo-aircraft-c172sp-as
     assert.strictEqual(got.length, 3, 'nothing after stopping');
     sim.send({ event: 'SET_STARTER1_HELD', value: 1 });
     assert.strictEqual(handle.last('mapClientEventToSimEvent')[2], 'SET_STARTER1_HELD', 'the main connection still maps and sends its own events');
+    // Several values (user, 2026-12-01): sent with the extended call; one value in a list, plainly.
+    sim.send({ event: 'ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE', value: [16, 2] });
+    const ex = handle.last('transmitClientEventEx');
+    assert.deepStrictEqual(ex.slice(3), [1, ex[4], 16, 2], 'priority group, flags, then the values');
+    sim.send({ event: 'FUELSYSTEM_PUMP_TOGGLE', value: [2] });
+    assert.strictEqual(handle.last('transmitClientEvent')[3], 2);
   }
 
   // Writing a simvar: one data definition per variable, reused, value as a float64.

@@ -206,12 +206,13 @@ async function learnInto(inputEl, apply) {
 async function learnEventInto(inputEl, apply) {
   status('Learning: click the control in the cockpit (30 s; give it a second to listen first)…');
   inputEl.disabled = true;
-  const detail = c => `${c.value ? `with ${c.value}` : 'no value'}${c.changes > 1 ? `, sent ${c.changes} times` : ''}`;
+  const vals = c => (c.params && c.params.length > 1 ? c.params.join(', ') : c.value);
+  const detail = c => `${vals(c) ? `with ${vals(c)}` : 'no value'}${c.changes > 1 ? `, sent ${c.changes} times` : ''}`;
   try {
     const { candidates } = await api('POST', '/api/learn', { kinds: ['event'] });
     if (candidates.length === 1) {
       apply(candidates[0]);
-      status(`Learned ${candidates[0].name}${candidates[0].value ? ` (${candidates[0].value})` : ''}`, 'good');
+      status(`Learned ${candidates[0].name}${vals(candidates[0]) ? ` (${vals(candidates[0])})` : ''}`, 'good');
     } else {
       chooseFrom(`${candidates.length} events were sent. Which one is it?`,
         candidates.map(c => ({ name: c.name, detail: detail(c), c })),

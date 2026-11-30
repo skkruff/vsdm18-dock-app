@@ -257,10 +257,19 @@ class SimConnectBackend extends EventEmitter {
     };
   }
 
+  // value: a number, or a list of up to five (user, 2026-12-01: Black Square's switches send e.g.
+  // ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE with 16, 2), sent with TransmitClientEvent_EX1.
   send({ event, value = 0 }) {
     if (!this.handle) throw new Error('not connected');
-    this._eventId(event);
-    this._track(this.handle.transmitClientEvent(USER, this.events.get(event), value,
+    const id = this._eventId(event);
+    if (Array.isArray(value) && value.length > 1) {
+      const v = value.slice(0, 5).map(n => Number(n) || 0);
+      this._track(this.handle.transmitClientEventEx(USER, id, GROUP_PRIORITY_HIGHEST,
+        EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY, ...v), `send ${event} ${v.join(', ')}`);
+      return;
+    }
+    const one = Array.isArray(value) ? Number(value[0]) || 0 : value;
+    this._track(this.handle.transmitClientEvent(USER, id, one,
       GROUP_PRIORITY_HIGHEST, EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY), `send ${event}`);
   }
 

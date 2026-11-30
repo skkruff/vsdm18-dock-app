@@ -846,6 +846,15 @@ const text = uri => decodeURIComponent(uri);
     assert.deepStrictEqual(simE.sent.splice(0), [{ event: 'SET_STARTER1_HELD', value: 0 }], 'on release');
     eE.keyDown(1); eE.keyUp(1);
     assert.deepStrictEqual(simE.sent.splice(0), [{ event: 'COM_STBY_RADIO_SWAP', value: 0 }], 'without On release: nothing when let go');
+    // Several values (user, 2026-12-01), e.g. Black Square's cabin lights.
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    prof.pages[0].keys[2] = { type: 'button', label: 'CABIN', press: { event: 'ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE', value: [16, 2] } };
+    eE.setProfiles([prof]);
+    await new Promise(r => setTimeout(r, 30));
+    eE.keyDown(2); eE.keyUp(2);
+    assert.deepStrictEqual(simE.sent.splice(0), [{ event: 'ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE', value: [16, 2] }]);
+    assert.doesNotThrow(() => validate(prof, 'e.json'));
+    assert.throws(() => validate({ ...prof, pages: [{ keys: { 0: { type: 'button', press: { event: 'X', value: [1, 2, 3, 4, 5, 6] } } } }] }, 'bad.json'), /up to five/);
   }
   // A spring-loaded hold action sends its On release when let go (user report 2026-11-30).
   {

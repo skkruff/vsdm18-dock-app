@@ -275,6 +275,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.waitForFunction(() => document.querySelector('#inspector .field input[placeholder^="e.g. BAROMETRIC"]').value === 'FUELSYSTEM_PUMP_TOGGLE', null, { timeout: 5000 });
     await save();
     assert.deepStrictEqual(file().pages[1].keys['2'].press, { event: 'FUELSYSTEM_PUMP_TOGGLE', value: 1 }, 'event and its value');
+    // Several values (user, 2026-12-01): Learn fills them all, e.g. a bus and a battery.
+    await page.click(`#inspector .field:has(> span:text-is("Event")) button:text-is("Learn")`);
+    await sleep(1300);
+    h.sim.fireEvent('ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE', 16, [16, 2, 0, 0, 0]);
+    await page.waitForFunction(() => document.querySelector('#inspector .field input[placeholder^="e.g. BAROMETRIC"]').value === 'ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE', null, { timeout: 5000 });
+    assert.strictEqual(await page.inputValue(`#inspector .field:has(> span:text-is("Value")) input`), '16, 2');
+    await page.fill(`#inspector .field:has(> span:text-is("Value")) input`, '1');
+    await page.fill('#inspector .field input[placeholder^="e.g. BAROMETRIC"]', 'FUELSYSTEM_PUMP_TOGGLE');
     // On release (user, 2026-11-25).
     await page.fill(`#inspector .field:has(> span:text-is("On release")) input`, '0');
     await save();

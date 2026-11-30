@@ -16,7 +16,7 @@ const HELP = [
   '  get <input>             read one input event',
   '  set <input> <value>     set an input event, then show it 1 s later',
   '  watch <SIMVAR> [unit]   print a simvar whenever it changes (unit defaults to number)',
-  '  event <EVENT> [value]   send a classic sim event',
+  '  event <EVENT> [values]  send a sim event, with up to five values',
   '  events                  print sim events as they fire (again to stop); axis events left out',
   '  help, q',
 ];
@@ -110,7 +110,8 @@ const commands = {
     sim.subscribe([{ name, unit, type: 'number' }], (n, v) => out(`SIMVAR ${n} = ${v} (${unit})`));
     out(`WATCH  ${name} (${unit})`);
   },
-  async event(name, value = '0') { out(`EVENT  ${name} ${value}`); sim.send({ event: name, value: Number(value) }); },
+  // event NAME [values...]: one value, or several (up to five), e.g. event ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE 16 2
+  async event(name, ...values) { const v = values.length ? values.map(Number) : [0]; out(`EVENT  ${name} ${v.join(' ')}`); sim.send({ event: name, value: v.length > 1 ? v : v[0] }); },
   // Sim (K:) events as they fire, from the cockpit or anywhere (user, 2026-11-25). Every event in
   // the SDK catalog except axis events, which stream while a control is held.
   async events() {

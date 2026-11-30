@@ -153,8 +153,7 @@ shows up.
   Would mimic the Vixxen's self-resetting START POWER switch (set 1, wait ~3 s, set 0) and suit
   press sequences. The user would rather not approximate aircraft code for one switch: revisit
   when another need for a wait turns up.
-- Press by state (idea, 2026-11-03): a press that does something different depending on a sim
-  state, e.g. a wheel that changes the selected VS in VS mode and pitch in pitch mode (the XCub's
-  AUTOPILOT_VS_SELECTOR). Would reuse the state logic's conditions to pick the action.
+- ~~Press by state (idea, 2026-11-03): a press that does something different depending on a sim
+  state.~~ Built 2026-12-01 (Function, By state) for the Caravan's AP UP / DN.
 - "Press these in order" actions (G1000 softkey sequences, e.g. XPDR then ALT).
 - Visual consistency: spacing, control sizes, dialogs, the dock picture's selection and drop marks.

@@ -431,6 +431,39 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.deepStrictEqual(h.sim.sent.splice(0).map(x => x.event), ['AP_MASTER', 'AP_PANEL_HEADING_HOLD'], 'hold');
     await h.engine.setPage(0);
 
+    // Press by state (user, 2026-12-01): a case first, the tap / hold above becomes Otherwise.
+    await page.click(slot(8));
+    await page.check(`${fld('press', 'By state')} input`);
+    const pcase = n => `${sec('press')} .press-cases > .step >> nth=${n}`;
+    await page.selectOption(`${pcase(0)} >> .field:has(> span:text-is("Source")) select`, 'var');
+    await page.fill(`${pcase(0)} >> input[placeholder^="e.g. NAV"]`, 'AUTOPILOT HEADING LOCK');
+    await page.fill(`${pcase(0)} >> .field:has(> span:text-is("is")) input`, '1');
+    await page.click('#saveProfile');
+    await page.waitForSelector('.status.bad:has-text("needs the event")');
+    await page.fill(`${pcase(0)} >> .field:has(> span:text-is("Event")) input`, 'AP_HDG_HOLD_OFF');
+    assert.ok(await page.isVisible(`${pcase(1)} >> .field:has(> span:text-is("Hold time (ms)"))`), 'otherwise keeps the tap / hold');
+    await save();
+    const pk = file().pages[1].keys['8'];
+    assert.deepStrictEqual(pk.pressWhen, [{ when: [{ read: { var: 'AUTOPILOT HEADING LOCK', unit: 'bool' } }], press: { event: 'AP_HDG_HOLD_OFF' } }]);
+    assert.deepStrictEqual(pk.press, { tap: { event: 'AP_APR_HOLD' }, hold: [{ event: 'AP_MASTER' }, { event: 'AP_PANEL_HEADING_HOLD' }], holdMs: 600 });
+    await sleep(300);
+    await h.engine.setPage(1);
+    await sleep(100);
+    h.sim.simvar('AUTOPILOT HEADING LOCK', 1);
+    h.sim.sent.length = 0;
+    kd(8); await sleep(50); ku(8);
+    await sleep(50);
+    assert.deepStrictEqual(h.sim.sent.splice(0).map(x => x.event), ['AP_HDG_HOLD_OFF'], 'the case');
+    h.sim.simvar('AUTOPILOT HEADING LOCK', 0);
+    kd(8); await sleep(50); ku(8);
+    await sleep(50);
+    assert.deepStrictEqual(h.sim.sent.splice(0).map(x => x.event), ['AP_APR_HOLD'], 'otherwise');
+    await h.engine.setPage(0);
+    await page.uncheck(`${fld('press', 'By state')} input`);
+    assert.ok(!(await page.isVisible(`${sec('press')} .press-cases`)), 'off again');
+    await save();
+    assert.strictEqual(file().pages[1].keys['8'].pressWhen, undefined);
+
     // Decorative key: the type hides the information and press sections; the rest goes at save.
     await page.click(slot(8));
     await page.selectOption('#inspector select >> nth=0', 'decor');

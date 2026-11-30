@@ -58,6 +58,11 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-01, unit + editor tests only: Press by state (`pressWhen`, Function > By state): cases
+  with conditions pick the press, else the key's own; chosen at key down and kept for the
+  release (tap / hold and On release included); a case without a press does nothing. Not yet on
+  the dock. Same day, user (sim, Caravan): the HDG button sends AP_HDG_HOLD_ON / _OFF by state
+  (`L:var_HeadingIndicator_readonly`), but the plain AP_HDG_HOLD toggle works from the dock.
 - 2026-12-01, user (sim, Black Square Caravan) with VarDetect: the cabin light key works as a
   click does with two steps in one press: cycle `L:var_CabinLights` 0 / 1, "+ then" sim event
   ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE 16, 2. On and off both stick: circuits 59 / 60 and

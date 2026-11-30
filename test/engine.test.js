@@ -518,6 +518,57 @@ const text = uri => decodeURIComponent(uri);
     assert.strictEqual(sim3.sets.length, 0, 'no input events touched');
   }
 
+  // Press by state (user, 2026-12-01): the first case with a condition met picks the press, else
+  // the key's own; chosen at key down and kept for the release.
+  {
+    const simP = new FakeSim({});
+    const HDG = { var: 'L:HDG', unit: 'number' };
+    const VS = { var: 'L:VS', unit: 'number' };
+    const prof = { id: 'p', fallback: true, pages: [{ name: 'P', keys: {
+      0: { type: 'button', label: 'HDG', read: HDG, pressWhen: [{ when: [{ read: HDG }], press: { event: 'AP_HDG_HOLD_OFF' } }], press: { event: 'AP_HDG_HOLD_ON' } },
+      1: { type: 'button', label: 'UP', pressWhen: [{ when: [{ read: { var: 'L:ALT', unit: 'number' } }, { read: VS, is: 4 }], press: { tap: { event: 'VS_UP' }, hold: { event: 'VS_UP_FAST' } } }], press: { event: 'PITCH_UP' } },
+      2: { type: 'button', label: 'SPR', pressWhen: [{ when: [{ read: HDG }], press: { event: 'A', value: 1, release: 0 } }], press: { event: 'B', value: 1, release: 0 } },
+      3: { type: 'button', label: 'NIL', pressWhen: [{ when: [{ read: VS, is: 4 }] }], press: { event: 'ONLY_OFF_VS' } },
+    } }] };
+    const eP = new ProfileEngine({ redrawMs: 0, sim: simP, display: { image() {}, title() {}, alert() {} }, profiles: [prof], renderer: new Renderer(null), announceMs: 1, announceAircraftMs: 1 });
+    eP.start();
+    simP.emit('connected');
+    simP.emit('aircraft', { title: 'X', atcModel: '', path: 'x' });
+    await tick(); await tick();
+    const last = () => simP.sent[simP.sent.length - 1];
+    eP.keyDown(0); eP.keyUp(0);
+    assert.strictEqual(last().event, 'AP_HDG_HOLD_ON', 'state not known yet: otherwise');
+    simP.simvar('L:HDG', 1);
+    eP.keyDown(0); eP.keyUp(0);
+    assert.strictEqual(last().event, 'AP_HDG_HOLD_OFF', 'HDG on: the case');
+    simP.simvar('L:HDG', 0);
+    eP.keyDown(0); eP.keyUp(0);
+    assert.strictEqual(last().event, 'AP_HDG_HOLD_ON', 'HDG off: otherwise');
+    simP.simvar('L:VS', 1); simP.simvar('L:ALT', 0);
+    eP.keyDown(1); eP.keyUp(1);
+    assert.strictEqual(last().event, 'PITCH_UP', 'no condition met');
+    simP.simvar('L:VS', 4);
+    eP.keyDown(1); eP.keyUp(1);
+    assert.strictEqual(last().event, 'VS_UP', 'any condition met (is 4): the case\'s tap');
+    eP.keyDown(1); await new Promise(r => setTimeout(r, 450)); eP.keyUp(1);
+    assert.strictEqual(last().event, 'VS_UP_FAST', 'and its hold');
+    // Chosen at key down: the state changing while held does not swap the release.
+    simP.simvar('L:HDG', 1);
+    simP.sent.length = 0;
+    eP.keyDown(2); simP.simvar('L:HDG', 0); eP.keyUp(2);
+    assert.deepStrictEqual(simP.sent.map(a => [a.event, a.value]), [['A', 1], ['A', 0]], 'release from the press chosen at key down');
+    simP.sent.length = 0;
+    eP.keyDown(3); eP.keyUp(3);
+    assert.deepStrictEqual(simP.sent, [], 'a case with no press does nothing');
+    simP.simvar('L:VS', 1);
+    eP.keyDown(3); eP.keyUp(3);
+    assert.strictEqual(last().event, 'ONLY_OFF_VS', 'otherwise still acts');
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    validate(prof, 'p');
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', pressWhen: [{ when: [], press: { event: 'A' } }] } } }] }, 'x'), /case 1 needs at least one condition/);
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', pressWhen: [{ when: [{ read: HDG }], press: { event: '' } }] } } }] }, 'x'), /case 1: "Send a sim event" needs/);
+  }
+
   // Dimmers (user, 2026-10-30): cycle from a value not in the list, step with wrap, tap vs hold-to-ramp.
   {
     const sim4 = new FakeSim({ DIM: 37, DIM2: 100, DIM3: 50 });

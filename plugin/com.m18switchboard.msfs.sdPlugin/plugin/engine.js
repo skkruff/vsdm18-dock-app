@@ -55,13 +55,16 @@ function keySources(key) {
   key = norm(key);
   const out = key.read ? [key.read] : [];
   // A press that writes a simvar watches it too, so cycle and step know its current value.
-  for (const a of pressActions(key.press)) if (a.var && a.var.var) out.push(a.var);
+  const acts = keyPresses(key).flatMap(pressActions);
+  for (const a of acts) if (a.var && a.var.var) out.push(a.var);
   // So does a step or cycle on an input event other than the key's own: it steps from that
   // input's value, not from what the key shows (user report 2026-11-03: a button showing one
   // value stepping the XCub's AUTOPILOT_VS_SELECTOR jumped by a fixed amount).
-  for (const a of pressActions(key.press)) if (a.input && (a.step !== undefined || a.cycle) && !(key.read && key.read.input === a.input)) out.push({ input: a.input });
+  for (const a of acts) if (a.input && (a.step !== undefined || a.cycle) && !(key.read && key.read.input === a.input)) out.push({ input: a.input });
   // Readout state logic: every condition's source.
   for (const s of (key.logic && key.logic.steps) || []) for (const c of s.when || []) if (c.read) out.push(c.read);
+  // Press by state: every case's condition sources.
+  for (const s of key.pressWhen || []) for (const c of s.when || []) if (c.read) out.push(c.read);
   const faces = [key.face, ...Object.values(key.valueFaces || {}), ...Object.values(key.logicFaces || {})].filter(Boolean);
   for (const f of faces) for (const L of f.layers || []) if ((L.kind === 'value' || L.kind === 'sublabel' || L.kind === 'level') && L.read) out.push(L.read);
   // Each source once (a readout's own source is often a state logic condition too).
@@ -136,11 +139,30 @@ function pressKind(p) {
   return 'simple';
 }
 
+// Press by state (user, 2026-12-01: the Caravan's AP UP / DN do one thing in VS mode, another
+// otherwise): pressWhen is a list of cases { when: [{ read, is }], press }, checked in order like
+// state logic steps; the first with any condition met gives the press, else the key's own press.
+// A case whose sources are not known yet is passed over.
+function choosePress(key, valueOf) {
+  for (const c of key.pressWhen || []) {
+    for (const w of c.when || []) {
+      const v = w.read ? valueOf(w.read) : undefined;
+      if (v !== undefined && same(v, w.is ?? 1)) return c.press;
+    }
+  }
+  return key.press;
+}
+
+// Every press a key has: its own and its cases'.
+function keyPresses(key) {
+  return [key.press, ...(key.pressWhen || []).map(c => c.press)].filter(Boolean);
+}
+
 // Every action in a press, lists and tap / hold opened up.
 // The range a level bar shows: the key's own levelMin / levelMax (readouts, user 2026-11-30), else
 // the minimum and maximum its step actions keep to (rotaries), else 0-100.
 function levelRange(key) {
-  const steps = pressActions(key.press).filter(a => a && a.step !== undefined);
+  const steps = keyPresses(key).flatMap(pressActions).filter(a => a && a.step !== undefined);
   const min = steps.map(a => a.min).find(n => typeof n === 'number');
   const max = steps.map(a => a.max).find(n => typeof n === 'number');
   return { min: key.levelMin ?? min ?? 0, max: key.levelMax ?? max ?? 100 };
@@ -235,8 +257,8 @@ class ProfileEngine {
     this.slide = 0; // sideways offset of panel-wide text, animated (see _slide)
     this.slideTimer = null;
     this.holdTimers = new Map(); // slot -> interval re-sending a held position
-    // slot -> what a press still in progress is doing, for its key up: { kind: 'ramp', ramping },
-    // { kind: 'keys', keys } (a shortcut held down), { kind: 'taphold', held }.
+    // slot -> a press in progress, for its key up, with the press chosen at key down: { kind:
+    // 'keys', keys } (a shortcut held down), { kind: 'taphold', held }, { kind: 'simple' }.
     this.pressing = new Map();
     this.swallowed = new Set(); // slots whose key down only dismissed an announcement
     this.status = 'offline'; // offline | loading | ready
@@ -644,15 +666,18 @@ class ProfileEngine {
     // A press while an announcement covers the keys just dismisses it: the keys were not visible.
     if (this.scene) { this.swallowed.add(slot); this._clearScene(); return this.redrawAll(); }
     const key = norm(this.status === 'ready' ? this.page.keys?.[slot] : null);
-    if (!key || !key.press) return;
-    const p = key.press;
+    if (!key) return;
+    // The press is chosen when the key goes down and kept for its release, so a press that
+    // changes the state it was chosen by (HDG on -> off) still finishes as it started.
+    const p = choosePress(key, src => (this.watches.get(sourceKey(src)) || {}).value);
+    if (!p) return;
     try {
       switch (pressKind(p)) {
         case 'keys': // a keyboard shortcut: tapped, or held down for as long as the key is
           if (!this.keyboard) throw new Error('no keyboard');
           if (p.whileHeld) {
             this.keyboard.down(p.keys, { focus: p.focus !== false });
-            this.pressing.set(slot, { kind: 'keys', keys: p.keys });
+            this.pressing.set(slot, { kind: 'keys', keys: p.keys, press: p });
           } else this.keyboard.tap(p.keys, { focus: p.focus !== false });
           this.log('press', { keys: p.keys });
           return;
@@ -661,7 +686,7 @@ class ProfileEngine {
           // holdMs (default 400, the hold-to-ramp threshold proven in flight) and a hold at holdMs.
           if (p.hold === undefined) return this._runAction(slot, key, p.tap);
           this._stopHold(slot);
-          const r = { kind: 'taphold', held: false };
+          const r = { kind: 'taphold', held: false, press: p };
           this.pressing.set(slot, r);
           this.holdTimers.set(slot, setTimeout(() => {
             r.held = true;
@@ -671,6 +696,8 @@ class ProfileEngine {
         }
         default:
           this._runAction(slot, key, p);
+          // A keypad it opened swallows the release instead.
+          if (!this.swallowed.has(slot)) this.pressing.set(slot, { kind: 'simple', press: p });
           // Some aircraft drop spring-loaded positions (e.g. START) after a moment unless the input
           // keeps arriving, like a "repeat input" binding. Re-send while the key is held.
           if (!Array.isArray(p) && typeof p.hold === 'number' && p.repeatMs) {
@@ -695,16 +722,18 @@ class ProfileEngine {
     this.pressing.delete(slot);
     try {
       if (pressing && pressing.kind === 'keys') return this.keyboard.up(pressing.keys);
-      if (!key || !key.press) return;
-      if (pressing && pressing.kind === 'taphold') {
-        if (!pressing.held && key.press.tap !== undefined) this._runAction(slot, key, key.press.tap);
+      // The press chosen at key down (press by state); none when the page or aircraft changed.
+      const p = pressing && pressing.press;
+      if (!key || !p) return;
+      if (pressing.kind === 'taphold') {
+        if (!pressing.held && p.tap !== undefined) this._runAction(slot, key, p.tap);
         // A spring-loaded position held as the hold action goes back when let go (user report
         // 2026-11-30: its On release was never sent).
-        const h = key.press.hold;
+        const h = p.hold;
         if (pressing.held && h && !Array.isArray(h) && typeof h.hold === 'number' && h.release !== undefined) this._act(key, h, 'up');
         return;
       }
-      if (!Array.isArray(key.press) && key.press.release !== undefined) this._act(key, key.press, 'up');
+      if (!Array.isArray(p) && p.release !== undefined) this._act(key, p, 'up');
     } catch (e) {
       this.log('release failed', { slot, error: e.message });
       this.display.alert(slot);
@@ -805,7 +834,7 @@ class ProfileEngine {
     }
     const key = norm(pv.profile.pages[pv.pageIndex].keys?.[slot]);
     // Only a keypad shows: it is the dock's own; every other action would reach the sim.
-    const keypad = key && pressActions(key.press).find(a => a.keypad);
+    const keypad = key && keyPresses(key).flatMap(pressActions).find(a => a.keypad);
     if (keypad) { this.swallowed.add(slot); this._openKeypad(key, keypad.keypad); }
   }
 

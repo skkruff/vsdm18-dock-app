@@ -36,6 +36,9 @@ Third-party aircraft (from 2026-11-25): VarDetect (user's tool, reads L: vars th
 WASM module) finds names; L: var writes and Learn for sim (K:) events (with parameters, on
 separate watch connections) confirmed on the Vixxen; sim events have On release. The M18 reports
 one key at a time (`docs/hardware.md`).
+2026-12-01: Black Square Caravan under way: sim events with several values; Black Square switches
+need their L: var written and the click's event sent in one press (`verified.md`); Press by state
+(`pressWhen`, Function > By state) for keys that act differently by sim state (AP UP / DN).
 Next (user): finish the Vixxen layout, then a more complex aircraft (Black Square Caravan or Baron),
 then Phase 4b leftovers (`docs/design-notes.md`) and Phase 5 per `DESIGN_BRIEF.md`.
 

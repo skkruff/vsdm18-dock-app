@@ -131,7 +131,11 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     to write a value once and read it back: "kept" or "the sim did not keep it"). Simvars marked
     [settable] in Browse are the ones the SDK says can be set. **Sends ×** scales the value sent
     for controls set in other units than they read (DA62 panel light: reads 0-100, set 0-1,
-    so 0.01); set it on both the tap and the hold.
+    so 0.01); set it on both the tap and the hold. **By state** does something different
+    depending on a sim state: numbered cases, each with conditions (any one met is enough, like
+    state logic) and its own press, checked from the top; **Otherwise** is the key's normal
+    press. A case left at Nothing does nothing in that state. The case is picked when the key
+    goes down, so a key that changes its own state finishes the press it started.
   - **Face (optional)**: design the key's look yourself from layers drawn in order: a library
     icon (cropped to its content or whole, fitted into a box you place), your own text, live
     values (the key's own, or each from its own source), a state bar (green / red / outline) and

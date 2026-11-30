@@ -132,6 +132,17 @@ function validate(profile, file) {
         }
       }
       if (key.press) errors.push(...pressProblems(key.press, key).map(m => `${where}: ${m}`));
+      // Press by state (user, 2026-12-01): cases { when: [{ read, is }], press }, else key.press.
+      if (key.pressWhen !== undefined) {
+        if (!Array.isArray(key.pressWhen)) errors.push(`${where}: press by state must be a list of cases`);
+        else key.pressWhen.forEach((c, i) => {
+          const at = `${where}: press by state, case ${i + 1}`;
+          if (!c || !Array.isArray(c.when) || !c.when.length) errors.push(`${at} needs at least one condition`);
+          for (const w of (c && c.when) || []) errors.push(...sourceProblems(w && w.read).map(m => `${at}: condition ${m}`));
+          // No press: nothing happens in that state.
+          if (c && c.press !== undefined && c.press !== null) errors.push(...pressProblems(c.press, key).map(m => `${at}: ${m}`));
+        });
+      }
     }
   }
   if (errors.length) throw new Error(`${file}: ${errors.join('; ')}`);

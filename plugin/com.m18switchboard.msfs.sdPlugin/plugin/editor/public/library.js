@@ -195,7 +195,8 @@ function keyLines(key) {
     ['Type', type],
     src ? ['Reads', src] : null,
     valuesText(k) ? ['Values', valuesText(k)] : null,
-    k.press ? ['Does', actionText(k, k.press)] : null,
+    ...(k.pressWhen || []).map((c, i) => [`When ${(c.when || []).map(w => `${srcText(w.read) || '?'} is ${w.is ?? 1}`).join(' or ')}`, actionText(k, c.press)]),
+    k.press || k.pressWhen ? [k.pressWhen ? 'Otherwise' : 'Does', actionText(k, k.press)] : null,
   ].filter(Boolean);
 }
 

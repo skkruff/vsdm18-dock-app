@@ -175,6 +175,18 @@ with `wrap` it turns back at the ends). Examples:
 A spring-loaded `{ "hold": 4, "release": 3 }` (a number) is not tap / hold: it holds a position
 while the key is down.
 
+**Press by state** (`pressWhen`, user 2026-12-01): a list of cases checked in order, each
+`{ "when": [{ "read": <source>, "is": 1 }], "press": <press> }`. The first case with any of its
+conditions met (`is` defaults to 1) gives the press, which can be anything `press` can (tap /
+hold included); if none is met, or its sources aren't known yet, the key's own `press` acts. A
+case without `press` does nothing in that state. The press is chosen when the key goes down and
+kept for its release. Example, an autopilot UP button:
+
+```json
+"pressWhen": [{ "when": [{ "read": { "var": "AUTOPILOT VERTICAL HOLD", "unit": "bool" } }], "press": { "event": "AP_VS_VAR_INC" } }],
+"press": { "event": "AP_PITCH_REF_INC_UP" }
+```
+
 **Sends ×** (`"scale": 0.01` on a cycle / step / hold / set action): for controls set in other units
 than they report. The DA62's LIGHTING_PANEL_LIGHT_INTENSITY reads 0-100 but is set 0-1, so
 `{ "step": 10, "min": 0, "max": 100, "scale": 0.01 }` steps from 50 to 60 and sends 0.6. Steps,

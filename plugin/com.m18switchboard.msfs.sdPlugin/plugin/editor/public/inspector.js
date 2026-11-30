@@ -58,6 +58,9 @@ const HELP = {
   simPaused: 'Whether the sim is paused: 1 in any pause (the pause key, active pause, the menu), else 0. The sim tells '
     + 'the plugin only when this changes, so after the plugin connects the key shows clear (unknown) until the first '
     + 'pause or unpause. MSFS has no event for active pause: use a keyboard shortcut to work it.',
+  pressWhen: 'Cases checked from the top: the first with any of its conditions met decides what the press does; if none is met, '
+    + '"Otherwise". E.g. UP: in VS mode raise the vertical speed, otherwise raise the pitch. The case is chosen when the key goes down, '
+    + 'so a key that changes its own state (HDG on, then off) finishes the press it started. A case left at Nothing does nothing in that state.',
   tapHold: 'With a hold action, a tap acts when you let go (before the hold time) and a hold acts at the hold time '
     + '(400 ms unless you change it), so the two never both happen. Without one, a press acts at once.',
   actsOn: 'What the press changes. An input event is a cockpit control (switch, button, knob): the usual choice. '

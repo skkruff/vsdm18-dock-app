@@ -107,7 +107,7 @@ function unusedFields(key) {
   if (key.type === 'keypad' && key.separator !== undefined) out.push('separator');
   if (key.type === 'keypad' && key.border !== undefined) out.push('border');
   if (!['rotary', 'readout'].includes(key.type)) out.push(...['levelBar', 'levelMin', 'levelMax'].filter(f => key[f] !== undefined));
-  if (key.type === 'decor' || key.type === 'keypad') out.push(...['read', 'press', 'states', 'otherwise', 'sublabels', 'valueIcons', 'valueFaces'].filter(f => key[f] !== undefined));
+  if (key.type === 'decor' || key.type === 'keypad') out.push(...['read', 'press', 'pressWhen', 'states', 'otherwise', 'sublabels', 'valueIcons', 'valueFaces'].filter(f => key[f] !== undefined));
   return [...new Set(out)];
 }
 function cleanUnused(key) {
@@ -116,9 +116,11 @@ function cleanUnused(key) {
 
 // Save rules (user schema): what each type needs before the profile saves.
 function keyProblems(key) {
-  const p = key.press;
-  const pressNone = !p || (isTapHoldPress(p) && p.tap === undefined && p.hold === undefined);
+  const none = p => !p || (isTapHoldPress(p) && p.tap === undefined && p.hold === undefined);
+  const pressNone = none(key.press) && (key.pressWhen || []).every(c => none(c.press));
   if (['switch', 'button', 'rotary'].includes(key.type) && pressNone) return `a ${KEY_TYPES[key.type].name.toLowerCase()} needs something to do when pressed`;
+  const noCond = (key.pressWhen || []).findIndex(c => !c.when.length || c.when.some(w => !w.read || !(w.read.var || w.read.input || w.read.timer || w.read.sim)));
+  if (noCond >= 0) return `press by state, case ${noCond + 1}, needs something to check`;
   if (key.type === 'readout' && !key.read && !key.logic) return 'a readout needs something to read (a source or state logic)';
   if (key.type === 'decor' && !key.label && !key.icon && !key.face && !key.sublabel) return 'a decorative key needs something on its face';
   return '';
@@ -159,15 +161,7 @@ function logicEditor(key) {
   const lookSel = (o, d) => select_(LOOK_NAMES, o.look || d, v => { o.look = v; changed(); });
   const sub = o => input(o.sublabel, v => { if (v) { o.sublabel = v; ensureSublabelLayer(key); } else delete o.sublabel; changed(); }, { placeholder: 'sublabel', class: 'narrow-wide' });
   L.steps.forEach((s, i) => {
-    const conds = el('div', { class: 'or-sources' });
-    s.when.forEach((c, j) => {
-      conds.append(el('div', { class: 'or-source' },
-        el('div', { class: 'step-head' }, el('span', { class: 'or-word' }, j ? 'or' : 'when'),
-          s.when.length > 1 ? el('button', { title: 'Remove this condition', on: { click: () => { s.when.splice(j, 1); changed(); renderInspector(); } } }, '✕') : null),
-        sourceEditor(c.read, r => { c.read = r || { var: '', unit: 'bool' }; if (r) delete r.hint; }, { unit: 'bool' }),
-        field('is', input(c.is ?? 1, v => { if (v === '' || v === '1') delete c.is; else c.is = isNaN(Number(v)) ? v : Number(v); changed(); }, { class: 'narrow' }))));
-    });
-    conds.append(el('button', { class: 'add-or', on: { click: () => { s.when.push({ read: { var: '', unit: 'bool' } }); changed(); renderInspector(); } } }, '+ or'));
+    const conds = conditionsEditor(s.when);
     const move = d => { const j = i + d; if (j < 0 || j >= L.steps.length) return; [L.steps[i], L.steps[j]] = [L.steps[j], L.steps[i]]; moveLogicFaces(key, i, j); changed(); renderInspector(); };
     box.append(el('div', { class: 'step' },
       el('div', { class: 'step-head' }, el('span', { class: 'step-n' }, String(i + 1)), i ? 'otherwise, ' : '', 'show', lookSel(s, 'on'), sub(s),
@@ -182,6 +176,20 @@ function logicEditor(key) {
   box.append(el('div', { class: 'step' }, el('div', { class: 'step-head' }, el('span', { class: 'step-n' }, '…'), 'otherwise, show', lookSel(L.otherwise, 'clear'), sub(L.otherwise))));
   return box;
 }
+// Conditions { read, is } of a state logic step or a press-by-state case: any one met is enough.
+function conditionsEditor(when) {
+  const conds = el('div', { class: 'or-sources' });
+  when.forEach((c, j) => {
+    conds.append(el('div', { class: 'or-source' },
+      el('div', { class: 'step-head' }, el('span', { class: 'or-word' }, j ? 'or' : 'when'),
+        when.length > 1 ? el('button', { title: 'Remove this condition', on: { click: () => { when.splice(j, 1); changed(); renderInspector(); } } }, '✕') : null),
+      sourceEditor(c.read, r => { c.read = r || { var: '', unit: 'bool' }; if (r) delete r.hint; }, { unit: 'bool' }),
+      field('is', input(c.is ?? 1, v => { if (v === '' || v === '1') delete c.is; else c.is = isNaN(Number(v)) ? v : Number(v); changed(); }, { class: 'narrow' }))));
+  });
+  conds.append(el('button', { class: 'add-or', on: { click: () => { when.push({ read: { var: '', unit: 'bool' } }); changed(); renderInspector(); } } }, '+ or'));
+  return conds;
+}
+
 function moveLogicFaces(key, i, j) {
   if (!key.logicFaces) return;
   const a = key.logicFaces[i];
@@ -256,7 +264,7 @@ function lookSection(key, slot) {
       out.push(dimmed(tick('Show value', !key.hideValue, v => { if (v) delete key.hideValue; else key.hideValue = true; }, 'The number (or its text per value)'), faced));
       // Level bar (rotaries 2026-11-17, readouts 2026-11-30): filled by the value between its ends;
       // a rotary's ends default to its step's minimum and maximum.
-      const stepRange = levelRangeOf({ press: key.press });
+      const stepRange = levelRangeOf({ press: key.press, pressWhen: key.pressWhen });
       out.push(dimmed(tick('Level bar', key.levelBar, v => { if (v) key.levelBar = true; else { delete key.levelBar; delete key.levelMin; delete key.levelMax; } },
         'A bar filled by the value, between Empty at and Full at below'), faced));
       if (key.levelBar && !faced) {
@@ -404,16 +412,47 @@ function fillValues(key) {
 
 function pressSection(key) {
   const out = [];
-  // The tap, hold and hold time are edited separately: each change reads the others from the key
-  // as they are now (not as they were when the section was drawn).
+  // Press by state (user, 2026-12-01): cases checked in order, then the key's own press.
+  out.push(field('By state', el('input', { type: 'checkbox', checked: key.pressWhen ? true : null, on: { change: e => {
+    if (e.target.checked) key.pressWhen = [{ when: [{ read: key.read ? clone(key.read) : { var: '', unit: 'bool' } }], press: { event: '' } }];
+    else delete key.pressWhen;
+    changed(); renderInspector();
+  } } }), 'Do something different depending on a sim state (e.g. UP in VS mode or not)', 'pressWhen'));
+  if (!key.pressWhen) return [...out, ...pressEditor(key, () => key.press, p => { if (p === undefined) delete key.press; else key.press = p; })];
+  const cases = key.pressWhen;
+  const box = el('div', { class: 'ladder press-cases' });
+  cases.forEach((c, i) => {
+    const move = d => { const j = i + d; if (j < 0 || j >= cases.length) return; [cases[i], cases[j]] = [cases[j], cases[i]]; changed(); renderInspector(); };
+    box.append(el('div', { class: 'step' },
+      el('div', { class: 'step-head' }, el('span', { class: 'step-n' }, String(i + 1)),
+        el('span', { class: 'spacer' }),
+        el('button', { title: 'Check earlier', on: { click: () => move(-1) } }, '↑'),
+        el('button', { title: 'Check later', on: { click: () => move(1) } }, '↓'),
+        cases.length > 1 ? el('button', { title: 'Remove this case', on: { click: () => { cases.splice(i, 1); changed(); renderInspector(); } } }, '✕') : null),
+      conditionsEditor(c.when),
+      ...pressEditor(key, () => c.press, p => { if (p === undefined) delete c.press; else c.press = p; })));
+  });
+  box.append(el('button', { on: { click: () => { cases.push({ when: [{ read: { var: '', unit: 'bool' } }], press: { event: '' } }); changed(); renderInspector(); } } }, '+ case'));
+  box.append(el('div', { class: 'step' }, el('div', { class: 'step-head' }, el('span', { class: 'step-n' }, '…'), 'otherwise'),
+    ...pressEditor(key, () => key.press, p => { if (p === undefined) delete key.press; else key.press = p; })));
+  out.push(box);
+  return out;
+}
+
+// One press: an action (or a list), or a tap and a hold. get / set read and write where it lives
+// (the key's own press, or a press-by-state case's).
+function pressEditor(key, get, set) {
+  const out = [];
+  // The tap, hold and hold time are edited separately: each change reads the others as they are
+  // now (not as they were when the section was drawn).
   const now = () => {
-    const p = key.press;
+    const p = get();
     const th = isTapHoldPress(p);
     return { tap: th ? p.tap : p, hold: th ? p.hold : undefined, holdMs: th ? p.holdMs : undefined };
   };
   const commit = ({ tap, hold, holdMs }) => {
-    if (hold === undefined) { if (tap === undefined) delete key.press; else key.press = tap; }
-    else key.press = { ...(tap !== undefined ? { tap } : {}), hold, ...(holdMs !== undefined ? { holdMs } : {}) };
+    if (hold === undefined) set(tap);
+    else set({ ...(tap !== undefined ? { tap } : {}), hold, ...(holdMs !== undefined ? { holdMs } : {}) });
     changed();
   };
   const { tap, hold, holdMs } = now();
@@ -606,6 +645,7 @@ function levelRangeOf(key) {
   const acts = [];
   const walk = p => { if (!p) return; if (Array.isArray(p)) return p.forEach(walk); if (isTapHoldPress(p)) { walk(p.tap); walk(p.hold); return; } acts.push(p); };
   walk(key.press);
+  for (const c of key.pressWhen || []) walk(c.press);
   const steps = acts.filter(a => a.step !== undefined);
   const min = steps.map(a => a.min).find(n => typeof n === 'number');
   const max = steps.map(a => a.max).find(n => typeof n === 'number');

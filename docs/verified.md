@@ -58,6 +58,12 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-01, unit + editor tests only: segment display fonts (DSEG7 / DSEG14 Classic, OFL):
+  per-key Font, Value font, Value colour, Unlit segments; face text layers too. Characters the
+  7-segment font lacks drawn in the default font; segment fonts scaled to the same capital
+  height. Not yet seen on the dock (VSD Craft draws them as paths like all text, so no new
+  renderer feature is involved).
+- 2026-12-01, user (sim, Caravan): Press by state works (autopilot UP / DN by VS mode).
 - 2026-12-01, unit + editor tests only: Press by state (`pressWhen`, Function > By state): cases
   with conditions pick the press, else the key's own; chosen at key down and kept for the
   release (tap / hold and On release included); a case without a press does nothing. Not yet on

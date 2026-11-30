@@ -17,7 +17,20 @@ const FONTS = {
   'Barlow Condensed Bold': 'barlow-condensed-latin-700-normal.woff',
   'Roboto Condensed Bold': 'roboto-condensed-latin-700-normal.woff',
   Anton: 'anton-latin-400-normal.woff',
+  // Segment displays (user, 2026-12-01: autopilot and radio readouts), DSEG by keshikan.
+  '7-Segment': 'DSEG7Classic-Regular.woff',
+  '7-Segment Bold': 'DSEG7Classic-Bold.woff',
+  '7-Segment Bold Italic': 'DSEG7Classic-BoldItalic.woff',
+  '14-Segment': 'DSEG14Classic-Regular.woff',
+  '14-Segment Bold': 'DSEG14Classic-Bold.woff',
+  '14-Segment Bold Italic': 'DSEG14Classic-BoldItalic.woff',
 };
+// A segment font's "all segments lit" character: drawn first in the unlit colour, under the text,
+// like the dark segments of a real display. Every character cell is the same width in these
+// fonts; space and colon are narrow and a decimal point takes no width (it sits on the cell before).
+function allSegments(name) {
+  return /^7-Segment/.test(name) ? '8' : /^14-Segment/.test(name) ? '~' : null;
+}
 const DEFAULT_FONT = 'Barlow Condensed Bold'; // user's choice, 2026-10-28
 
 // The look of generated tiles. Colours and bar geometry are replaced by values measured from the
@@ -38,6 +51,19 @@ const DEFAULT_STYLE = {
   bar: { x: 21.4, y: 93.4, w: 101.3, h: 34.9, r: 9.5 },
 };
 const style = { ...DEFAULT_STYLE, bar: { ...DEFAULT_STYLE.bar } };
+
+// Draws a key with its own text choices (user, 2026-12-01): font for all its text, a font and
+// colour for its value, and the unlit segments' colour. Drawing is synchronous, so the shared
+// style is changed for the key and put back.
+function withKeyLook(k, fn) {
+  if (!k || !(k.font || k.valueFont || k.valueColor || k.unlit)) return fn();
+  const keep = { font: style.font, valueFont: style.valueFont, readout: style.readout, unlit: style.unlit };
+  if (k.font && FONTS[k.font]) style.font = k.font;
+  if (k.valueFont && FONTS[k.valueFont]) style.valueFont = k.valueFont;
+  if (k.valueColor) style.readout = k.valueColor;
+  if (k.unlit) style.unlit = k.unlit;
+  try { return fn(); } finally { Object.assign(style, keep); }
+}
 
 function setStyle(s) {
   Object.assign(style, s, { bar: { ...style.bar, ...(s.bar || {}) } });
@@ -87,26 +113,45 @@ const SHAPES = {
 };
 const SHAPE_GAP = 0.25; // space after a shape, in cap heights
 
-// A line laid out as runs of font text and drawn shapes: { width, draw(x0, baseline) -> path data }.
+const capOf = f => ((f.tables.os2 && f.tables.os2.sCapHeight) || f.unitsPerEm * 0.7) / f.unitsPerEm;
+
+// A line laid out as runs of font text and drawn shapes: { width, draw(x0, baseline, lit) -> path
+// data }. Characters the font lacks come from the default font, at the same capital height (the
+// 7-segment font has no comma, slash or percent). draw with `lit` (a segment font's all-segments
+// character) gives the unlit segments under the text instead.
 function layout(f, line, size, cap) {
+  const fb = f === font(DEFAULT_FONT) ? null : font(DEFAULT_FONT);
   const parts = [];
   let run = '';
+  let runFont = f;
+  const flush = () => { if (run) parts.push({ text: run, f: runFont, size: runFont === f ? size : size * cap / capOf(runFont) }); run = ''; };
   for (const ch of line) {
-    if (SHAPES[ch] && f.charToGlyphIndex(ch) === 0) {
-      if (run) { parts.push({ text: run }); run = ''; }
+    const has = f.charToGlyphIndex(ch) !== 0;
+    if (SHAPES[ch] && !has && !(fb && fb.charToGlyphIndex(ch) !== 0)) {
+      flush();
       parts.push({ shape: SHAPES[ch] });
-    } else run += ch;
+      continue;
+    }
+    const want = has || !fb || fb.charToGlyphIndex(ch) === 0 ? f : fb;
+    if (want !== runFont) { flush(); runFont = want; }
+    run += ch;
   }
-  if (run) parts.push({ text: run });
+  flush();
   const h = cap * size;
-  const widthOf = p => (p.text ? f.getAdvanceWidth(p.text, size) : (p.shape[0] + SHAPE_GAP) * h);
+  const widthOf = p => (p.text ? p.f.getAdvanceWidth(p.text, p.size) : (p.shape[0] + SHAPE_GAP) * h);
   return {
     width: parts.reduce((s, p) => s + widthOf(p), 0),
-    draw(x0, base) {
+    draw(x0, base, lit) {
       let x = x0;
       let d = '';
       for (const p of parts) {
-        if (p.text) d += f.getPath(p.text, x, base, size).toPathData(1);
+        if (lit) {
+          // Unlit segments: every full-width cell lit; narrow space and colon kept, points dropped.
+          if (p.text && p.f === f) {
+            const cells = [...p.text].map(ch => (ch === ' ' || ch === ':' ? ch : ch === '.' ? '' : lit)).join('');
+            d += f.getPath(cells, x, base, size).toPathData(1);
+          }
+        } else if (p.text) d += p.f.getPath(p.text, x, base, p.size).toPathData(1);
         else d += `M${p.shape[1].map(([px, py]) => `${(x + px * h).toFixed(1)} ${(base - h + py * h).toFixed(1)}`).join('L')}Z`;
         x += widthOf(p);
       }
@@ -136,29 +181,38 @@ function stacked(label, sublabel, top, bottom) {
 }
 const LABEL_ONLY_SIZE = 65; // a key showing nothing but its label (user, 2026-11-17)
 const LABEL_SIZE = 40; // automatic key labels, where they fit (user, 2026-11-03)
-function textFit(text, { size = 26, width = 130, height } = {}) {
+function textFit(text, { size = 26, width = 130, height, font: name } = {}) {
   const ls = String(text).split('\n');
-  const f = font();
+  const f = font(name);
+  // Segment fonts' digits fill the whole em; scaled so a size gives the same capital height as
+  // the other fonts (0.7 of the size) and switching font keeps the text's height.
+  if (allSegments(name || style.font)) size *= 0.7;
   if (!f) {
     const longest = Math.max(...ls.map(l => l.length), 1);
     const fit = Math.min(size, (width * 1.75) / longest, height ? height / (0.7 + (ls.length - 1) * 1.05) : Infinity);
     return { ls, f, fit, step: fit * 1.05, cap: 0.7, block: fit * (0.7 + (ls.length - 1) * 1.05) };
   }
-  const cap = ((f.tables.os2 && f.tables.os2.sCapHeight) || f.unitsPerEm * 0.7) / f.unitsPerEm;
+  const cap = capOf(f);
   const widest = Math.max(1, ...ls.map(l => layout(f, l, 1000, cap).width));
   const perLine = cap + (ls.length - 1) * (cap + 0.32);
   const fit = Math.max(4, Math.min(size, (width * 1000) / widest, height ? height / perLine : Infinity));
   return { ls, f, fit, step: fit * (cap + 0.32), cap, block: fit * perLine };
 }
-function lines(text, y, { size = 26, color = style.label, x = 72, width = 130, height } = {}) {
-  const { ls, f, fit, step, cap } = textFit(text, { size, width, height });
+// font: a font name for this text, else the key's value font (value: true), else the key's or
+// default font. unlit: the colour of a segment font's unlit segments (none when unset).
+function lines(text, y, { size = 26, color = style.label, x = 72, width = 130, height, font: name, value, unlit = style.unlit } = {}) {
+  name = (name && FONTS[name] ? name : null) || (value && style.valueFont) || style.font;
+  const { ls, f, fit, step, cap } = textFit(text, { size, width, height, font: name });
   if (!f) return fallbackLines(ls, y, fit, color, x, width);
+  const lit = unlit && allSegments(name);
   const y0 = y - ((ls.length - 1) * step) / 2;
   return ls.map((l, i) => {
     const lay = layout(f, l, fit, cap);
-    const d = lay.draw(x - lay.width / 2, y0 + i * step + (cap * fit) / 2);
+    const x0 = x - lay.width / 2, base = y0 + i * step + (cap * fit) / 2;
+    const d = lay.draw(x0, base);
+    const off = lit ? lay.draw(x0, base, lit) : '';
     // aria-label keeps the words readable in the SVG (tests, debugging); renderers ignore it.
-    return d ? `<path aria-label="${esc(l)}" d="${d}" fill="${esc(color)}"/>` : '';
+    return (off ? `<path d="${off}" fill="${esc(unlit)}"/>` : '') + (d ? `<path aria-label="${esc(l)}" d="${d}" fill="${esc(color)}"/>` : '');
   }).join('');
 }
 
@@ -313,13 +367,13 @@ const tiles = {
       let body = lines(label, 8 + lab.block / 2, { size: LABEL_SIZE, width: 130, height: 24 });
       if (separator) { body += separatorRect({ y: next + 10 }); next += 18; }
       if (sublabel) { body += lines(sublabel, next + 10, { size: SUBLABEL_SIZE, color: style.dim }); next += 25; }
-      return svgUri(body + lines(value, (next + style.bar.y) / 2, { size: 30, color: style.readout, width: 132 }) + bar(state));
+      return svgUri(body + lines(value, (next + style.bar.y) / 2, { size: 30, color: style.readout, width: 132, value: true }) + bar(state));
     }
     if (!separator) {
       const lb = sublabel ? 40 : 50; // the label's space: 10 down to lb
       return svgUri(lines(label, (10 + lb) / 2, { size: LABEL_SIZE, width: 130, height: lb - 10 }) +
         (sublabel ? lines(sublabel, 54, { size: SUBLABEL_SIZE, color: style.dim }) : '') +
-        lines(value, sublabel ? 102 : 96, { size: sublabel ? 42 : 46, color: style.readout, width: 132 }));
+        lines(value, sublabel ? 102 : 96, { size: sublabel ? 42 : 46, color: style.readout, width: 132, value: true }));
     }
     // With a separator under the label (and sublabel): stack down from the label, the value
     // centred in the space left.
@@ -329,7 +383,7 @@ const tiles = {
     if (sublabel) { body += lines(sublabel, y + 14, { size: SUBLABEL_SIZE, color: style.dim }); y += 28; }
     body += separatorRect({ y: y + 9 });
     y += 13;
-    return svgUri(body + lines(value, (y + 140) / 2, { size: sublabel ? 40 : 44, color: style.readout, width: 132 }));
+    return svgUri(body + lines(value, (y + 140) / 2, { size: sublabel ? 40 : 44, color: style.readout, width: 132, value: true }));
   },
   // A library icon's content scaled into the top of the key, with a live value below.
   // Keypad keys (keypad.js): a big digit or word, dimmed when not available; colour by role.
@@ -374,7 +428,7 @@ const tiles = {
       if (showValue) {
         body += placedIcon(iconUri, box, { x: 6, y: 4, w: 132, h: sublabel ? 34 : 42 }, 'top');
         if (sublabel) body += lines(sublabel, 48, { size: SUBLABEL_SIZE, color: style.dim });
-        body += lines(value, sublabel ? 72 : 66, { size: 30, color: style.readout, width: 132 });
+        body += lines(value, sublabel ? 72 : 66, { size: 30, color: style.readout, width: 132, value: true });
       } else {
         body += placedIcon(iconUri, box, { x: 6, y: 6, w: 132, h: top - (sublabel ? 32 : 6) }, 'top');
         if (sublabel) body += lines(sublabel, top - 14, { size: SUBLABEL_SIZE, color: style.dim });
@@ -383,7 +437,7 @@ const tiles = {
     }
     return svgUri(placedIcon(iconUri, box, { x: 6, y: 6, w: 132, h: sublabel ? 56 : 70 }, 'top') +
       (sublabel ? lines(sublabel, 76, { size: SUBLABEL_SIZE, color: style.dim }) : '') +
-      lines(value, sublabel ? 112 : 108, { size: sublabel ? 38 : 42, color: style.readout, width: 132 }));
+      lines(value, sublabel ? 112 : 108, { size: sublabel ? 38 : 42, color: style.readout, width: 132, value: true }));
   },
   // A key face designed in the editor: layers drawn in order on a 144 x 144 key.
   //   { kind: 'icon', icon, crop: 'auto' | 'full', x, y, w, h }   icon fitted into the box
@@ -411,12 +465,12 @@ const tiles = {
         if (ic) body += placedIcon(ic.uri, ic.box, { x, y, w, h }, `c${n}`, L.crop);
       } else if (L.kind === 'text' || L.kind === 'value') {
         const text = L.kind === 'value' ? ctx.valueFor(L) : (L.text || '');
-        body += lines(text, y, { size: num(L.size, 26), color: L.color || (L.kind === 'value' ? style.readout : style.label), x, width: num(L.w, 136) });
+        body += lines(text, y, { size: num(L.size, 26), color: L.color || (L.kind === 'value' ? style.readout : style.label), x, width: num(L.w, 136), font: L.font, value: L.kind === 'value', ...(L.unlit ? { unlit: L.unlit } : {}) });
       } else if (L.kind === 'sublabel') {
         // The key's sublabel for what it shows now (per value or per armable step).
         const sx = num(L.x, 72), sy = num(L.y, Math.round(style.bar.y * 0.78));
         const text = typeof ctx.sublabel === 'function' ? ctx.sublabel(L) : ctx.sublabel;
-        if (text) body += lines(text, sy, { size: num(L.size, SUBLABEL_SIZE), color: L.color || style.dim, x: sx, width: num(L.w, 136) });
+        if (text) body += lines(text, sy, { size: num(L.size, SUBLABEL_SIZE), color: L.color || style.dim, x: sx, width: num(L.w, 136), font: L.font, ...(L.unlit ? { unlit: L.unlit } : {}) });
       } else if (L.kind === 'bar') {
         // look: a fixed bar (on / armed / off / clear) instead of following the key's state, e.g.
         // a different bar on each per-value face of a readout (user, 2026-10-30).
@@ -500,4 +554,4 @@ class Renderer {
   }
 }
 
-module.exports = { Renderer, tiles, setStyle, style, DEFAULT_STYLE, FONTS };
+module.exports = { Renderer, tiles, setStyle, style, DEFAULT_STYLE, FONTS, withKeyLook };

@@ -32,6 +32,19 @@ function dimmed(node, reason) {
   return el('div', { class: 'dimmed-wrap' }, node, el('div', { class: 'dim-note' }, reason));
 }
 
+// Fonts (segment fonts, user 2026-12-01): a choice with "Default" first, which follows Key
+// Appearance Defaults (or, for a value, the key's font).
+const isSegmentFont = f => /^(7|14)-Segment/.test(f || '');
+function fontSelect(cur, set, defText) {
+  return select_([['', defText], ...((S.look && S.look.fonts) || []).map(f => [f, f])], cur || '', v => set(v || undefined));
+}
+// A colour that can be unset: the picker, and ✕ to go back to the default (or off).
+function colourChoice(cur, set, def, unsetText) {
+  return el('span', { class: 'inline' },
+    el('input', { type: 'color', class: 'swatch', value: cur || def, on: { input: e => set(e.target.value), change: () => renderInspector() } }),
+    cur ? el('button', { title: 'Back to ' + unsetText, on: { click: () => { set(undefined); renderInspector(); } } }, '✕') : el('span', { class: 'muted' }, unsetText));
+}
+
 // What a PNG icon or a face hides (user schema: hide/dim mutually exclusive choices).
 function covers(key) {
   const png = !!key.icon && !key.face;
@@ -94,7 +107,7 @@ function setType(key, v) {
 
 // Fields this type does not use; cleanUnused() removes them at save (user schema).
 const READOUT_ONLY = ['logic', 'logicFaces'];
-const FORMAT = ['decimals', 'pad', 'format', 'prefix', 'suffix', 'text', 'hideValue', 'stateBar'];
+const FORMAT = ['decimals', 'pad', 'format', 'prefix', 'suffix', 'text', 'hideValue', 'stateBar', 'valueFont', 'valueColor'];
 const LEGACY = ['armed', 'activeIs', 'armedIs', 'activeOr', 'armedOr'];
 const KEYPAD_ONLY = ['role', 'digit', 'vfr'];
 function unusedFields(key) {
@@ -223,6 +236,14 @@ function lookSection(key, slot) {
   switchLike ? 'Switch icons use the icon\'s on / off / clear versions.' : key.type === 'readout' || key.type === 'rotary' ? 'Drawn above the value, scaled to fit.' : null));
   out.push(dimmed(field('Sublabel', input(key.sublabel, v => { if (v) { key.sublabel = v; ensureSublabelLayer(key); } else delete key.sublabel; changed(); }),
     key.read ? 'shown for any value without its own below' : 'smaller text under the label'), cov.sublabel));
+  // Text style for this key (user, 2026-12-01): a font for all its text, and the unlit segments of
+  // a segment font (drawn dim behind the text, like a real display).
+  const setK = (k, v) => { if (v === undefined || v === '') delete key[k]; else key[k] = v; changed(); };
+  out.push(field('Font', fontSelect(key.font, v => { setK('font', v); renderInspector(); }, `Default (${(S.look && S.look.style && S.look.style.font) || 'look'})`),
+    'For all text on this key; a custom face\'s text layers can choose their own', 'keyFont'));
+  const segments = [key.font, key.valueFont, ...facesOf(key).flatMap(f => (f.layers || []).map(L => L.font)), S.look && S.look.style && S.look.style.font].some(isSegmentFont);
+  out.push(dimmed(field('Unlit segments', colourChoice(key.unlit, v => setK('unlit', v), '#2a1a10', 'off'), 'The segments that are off, drawn dim behind the text'),
+    segments ? '' : 'For 7-Segment and 14-Segment fonts'));
   const missing = facesOf(key).filter(f => !(f.layers || []).some(L => L.kind === 'sublabel'));
   if (missing.length && (key.sublabel || (key.sublabels && Object.keys(key.sublabels).length))) {
     out.push(el('p', { class: 'warn' }, 'This key has a custom face, which shows the sublabel only where it has a Sublabel layer. ',
@@ -279,6 +300,8 @@ function lookSection(key, slot) {
     out.push(borderTick(key));
     if (!key.logic) {
       out.push(el('h4', {}, 'Value'));
+      out.push(field('Value font', fontSelect(key.valueFont, v => { setK('valueFont', v); renderInspector(); }, 'As the key'), null, 'keyFont'));
+      out.push(field('Value colour', colourChoice(key.valueColor, v => setK('valueColor', v), lookValue('readout', '#4fc3f7'), 'default')));
       out.push(field('Decimals', input(key.decimals, v => { if (v === '') delete key.decimals; else key.decimals = Number(v); changed(); }, { type: 'number', min: 0, max: 6 })));
       out.push(field('Pad', input(key.pad, v => { if (v === '') delete key.pad; else key.pad = Number(v); changed(); }, { type: 'number', min: 0, max: 8 }), 'e.g. 4 shows 7 as 0007'));
       out.push(field('Show as', select_([['', 'Number'], ['time', 'Time HH:MM (from seconds)'], ['duration', 'Stopwatch M:SS (from seconds)']], key.format || '', v => { if (v) key.format = v; else delete key.format; changed(); })));

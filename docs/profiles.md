@@ -34,6 +34,14 @@ Any key type can have a `press` (e.g. a QNH readout that syncs the altimeter whe
 Common fields: `type`, `label` (text for generated tiles; `\n` for a second line), `icon` (icon
 library base name, see `icon-index.md`; optional), `read`, `press`.
 
+Text style per key (2026-12-01): `font` (any font in Key Appearance Defaults' list, for all the
+key's text), on readouts and rotaries `valueFont` and `valueColor` (the value only), and `unlit`
+(a colour: a segment font's unlit segments, drawn dim behind the text). Face text, value and
+sublabel layers take `font` and `unlit` too. Fonts `7-Segment`, `7-Segment Bold`,
+`7-Segment Bold Italic`, `14-Segment`, `14-Segment Bold`, `14-Segment Bold Italic` (DSEG) look
+like segment displays and are scaled so a size gives the same capital height as the other
+fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the default font.
+
 | type | Shows | Needs |
 |---|---|---|
 | `switch` | library icon `<icon>_<state>_<theme>.png`, or a generated tile with a red/green bar | `press` (`read`, `states` for its look) |

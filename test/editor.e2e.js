@@ -464,6 +464,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await save();
     assert.strictEqual(file().pages[1].keys['8'].pressWhen, undefined);
 
+    // Segment fonts (user, 2026-12-01): a font for the key, unlit segments once it is a segment font.
+    assert.ok(await page.isVisible(`${sec('look')} .dimmed-wrap:has(.field:has(> span:text-is("Unlit segments"))) .dim-note:has-text("For 7-Segment")`), 'unlit dimmed without a segment font');
+    await page.selectOption(`${fld('look', 'Font')} select`, '14-Segment Bold');
+    await page.fill(`${fld('look', 'Unlit segments')} input[type=color]`, '#331100');
+    await page.waitForFunction(s => /#331100/i.test(decodeURIComponent(document.querySelector(`.slot[data-slot="${s}"] img`).src)), 8);
+    await save();
+    assert.strictEqual(file().pages[1].keys['8'].font, '14-Segment Bold');
+    assert.strictEqual(file().pages[1].keys['8'].unlit, '#331100');
+
     // Decorative key: the type hides the information and press sections; the rest goes at save.
     await page.click(slot(8));
     await page.selectOption('#inspector select >> nth=0', 'decor');

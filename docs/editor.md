@@ -136,6 +136,10 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     state logic) and its own press, checked from the top; **Otherwise** is the key's normal
     press. A case left at Nothing does nothing in that state. The case is picked when the key
     goes down, so a key that changes its own state finishes the press it started.
+  - **Font** (Appearance): a font for all the key's text, and **Unlit segments** (a colour, for
+    7-Segment and 14-Segment fonts: the segments that are off, drawn dim behind the text, like
+    a real display). Readouts and rotaries also have **Value font** and **Value colour** under
+    Value. Face text, value and sublabel layers have their own font and unlit segments.
   - **Face (optional)**: design the key's look yourself from layers drawn in order: a library
     icon (cropped to its content or whole, fitted into a box you place), your own text, live
     values (the key's own, or each from its own source), a state bar (green / red / outline) and

@@ -6,7 +6,7 @@
 // Slots: 0-14 are the LCD keys (top-left first), 15-17 the round buttons (page prev / main /
 // next). display is { image(slot, uri), title(slot, text), alert(slot) }.
 const { matchProfile, isTapHold } = require('./profiles');
-const { tiles } = require('./render');
+const { tiles, withKeyLook } = require('./render');
 const { DockVars, formatDuration } = require('./dockvars');
 const kp = require('./keypad');
 const { migrateKey } = require('./migrate');
@@ -103,6 +103,9 @@ function logicStep(logic, valueOf, preview) {
 function keypadKeyImage(engine, key, k) {
   if (!key) return tiles.blank();
   if (key.type !== 'keypad') return engine.keyImage(key);
+  return withKeyLook(key, () => keypadKeyDrawn(engine, key, k));
+}
+function keypadKeyDrawn(engine, key, k) {
   const { spec, typed, now } = k;
   const vfr = kp.isVfrKey(key, spec);
   const role = vfr ? 'vfr' : key.role;
@@ -570,7 +573,7 @@ class ProfileEngine {
   // has its own Border layer instead.
   keyImage(key, value, error, valueOf = () => undefined) {
     this._drewFace = false; // set by _faceImage: was this picture a custom face?
-    const uri = this._keyPicture(key, value, error, valueOf);
+    const uri = withKeyLook(norm(key), () => this._keyPicture(key, value, error, valueOf));
     const k = norm(key);
     // Review 2026-11-17: decided by what was drawn, so a state-logic key with a face for one step
     // keeps the automatic border on the others.

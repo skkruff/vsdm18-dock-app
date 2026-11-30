@@ -38,7 +38,9 @@ separate watch connections) confirmed on the Vixxen; sim events have On release.
 one key at a time (`docs/hardware.md`).
 2026-12-01: Black Square Caravan under way: sim events with several values; Black Square switches
 need their L: var written and the click's event sent in one press (`verified.md`); Press by state
-(`pressWhen`, Function > By state) for keys that act differently by sim state (AP UP / DN).
+(`pressWhen`, Function > By state) for keys that act differently by sim state (AP UP / DN),
+confirmed in the sim; segment display fonts (7- / 14-Segment, per-key font, value font and
+colour, unlit segments).
 Next (user): finish the Vixxen layout, then a more complex aircraft (Black Square Caravan or Baron),
 then Phase 4b leftovers (`docs/design-notes.md`) and Phase 5 per `DESIGN_BRIEF.md`.
 

@@ -569,6 +569,26 @@ const text = uri => decodeURIComponent(uri);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', pressWhen: [{ when: [{ read: HDG }], press: { event: '' } }] } } }] }, 'x'), /case 1: "Send a sim event" needs/);
   }
 
+  // Segment fonts (user, 2026-12-01): per key font, value font and colour, unlit segments behind;
+  // characters the 7-segment font lacks come from the default font; the shared style is restored.
+  {
+    const { style } = require(path.join(pluginDir, 'plugin', 'render'));
+    const eS = new ProfileEngine({ redrawMs: 0, sim: new FakeSim({}), display: { image() {}, title() {}, alert() {} }, profiles: [], renderer: new Renderer(null) });
+    const plain = text(eS.keyImage({ type: 'readout', label: 'ALT', read: { var: 'X', unit: 'feet' } }, '16300'));
+    const seg = text(eS.keyImage({ type: 'readout', label: 'ALT', read: { var: 'X', unit: 'feet' }, valueFont: '7-Segment Bold', valueColor: '#ff5a1f', unlit: '#2a1208' }, '16,300'));
+    assert.match(seg, /fill="#2a1208"\/><path aria-label="16,300" d="[^"]+" fill="#ff5a1f"/, 'unlit segments drawn first, then the value in its colour');
+    const pathOf = (svg, label) => (svg.match(new RegExp(`aria-label="${label}" d="([^"]+)"`)) || [])[1];
+    assert.notStrictEqual(pathOf(seg, 'ALT'), undefined);
+    assert.strictEqual(pathOf(seg, 'ALT'), pathOf(plain, 'ALT'), 'the label keeps the default font');
+    assert.notStrictEqual(pathOf(seg, '16,300'), pathOf(plain, '16300'));
+    assert.strictEqual(style.readout, '#4fc3f7', 'shared style put back');
+    assert.strictEqual(style.valueFont, undefined);
+    const noUnlit = text(eS.keyImage({ type: 'readout', read: { var: 'X', unit: 'feet' }, font: 'Anton', unlit: '#2a1208' }, '5'));
+    assert.doesNotMatch(noUnlit, /#2a1208/, 'unlit segments only with a segment font');
+    const face = text(eS.keyImage({ type: 'readout', read: { var: 'X', unit: 'number' }, face: { layers: [{ kind: 'text', text: 'ROL', font: '14-Segment Bold', unlit: '#111111', color: '#ff0000' }] } }, 1));
+    assert.match(face, /fill="#111111"\/><path aria-label="ROL"/, 'face text layer with its own font and unlit segments');
+  }
+
   // Dimmers (user, 2026-10-30): cycle from a value not in the list, step with wrap, tap vs hold-to-ramp.
   {
     const sim4 = new FakeSim({ DIM: 37, DIM2: 100, DIM3: 50 });

@@ -223,6 +223,10 @@ function faceDesigner(key, slot) {
       el('span', { class: 'inline' },
         el('input', { type: 'color', value: L[k] || d, on: { input: e => { L[k] = e.target.value; update(); } } }),
         L[k] ? el('button', { title: 'Use the global look colour', on: { click: () => { delete L[k]; changed(); renderInspector(); } } }, '↺') : null));
+    // Font and unlit segments for text, value and sublabel layers (user, 2026-12-01).
+    const fontFields = () => [el('label', { class: 'mini' }, 'font', fontSelect(L.font, v => { if (v) L.font = v; else delete L.font; update(); renderInspector(); }, 'key\'s')),
+      ...(isSegmentFont(L.font) || (!L.font && isSegmentFont(key.font)) ? [el('label', { class: 'mini' }, 'unlit segments',
+        colourChoice(L.unlit, v => { if (v) L.unlit = v; else delete L.unlit; update(); }, key.unlit || '#2a1a10', key.unlit ? 'key\'s' : 'off'))] : [])];
     const fields = [];
     if (L.kind === 'icon') {
       fields.push(el('span', { class: 'icon-chip' }, iconThumb(L.icon || (key.icon && (key.type === 'switch' ? `${key.icon}_on` : key.icon))),
@@ -232,9 +236,9 @@ function faceDesigner(key, slot) {
       n('x', 'x'), n('y', 'y'), iconScale(L, update));
     } else if (L.kind === 'text') {
       fields.push(el('label', { class: 'mini wide' }, 'text', el('textarea', { rows: 1, on: { input: e => { L.text = e.target.value; update(); } } }, L.text || '')),
-        n('x', 'x'), n('y', 'y'), n('size', 'size'), n('w', 'max width'), color('color', COLORS().label));
+        n('x', 'x'), n('y', 'y'), n('size', 'size'), n('w', 'max width'), color('color', COLORS().label), ...fontFields());
     } else if (L.kind === 'value') {
-      fields.push(n('x', 'x'), n('y', 'y'), n('size', 'size'), n('w', 'max width'), color('color', COLORS().value),
+      fields.push(n('x', 'x'), n('y', 'y'), n('size', 'size'), n('w', 'max width'), color('color', COLORS().value), ...fontFields(),
         n('decimals', 'decimals', { min: 0, max: 6 }), n('pad', 'pad', { min: 0, max: 8 }),
         ...['prefix', 'suffix'].map(k => el('label', { class: 'mini' }, k === 'prefix' ? 'unit before' : 'unit after',
           input(L[k], v => { if (v) L[k] = v; else delete L[k]; update(); }, { placeholder: L.read ? '' : key[k] || '', style: 'width:70px' }))),
@@ -247,7 +251,7 @@ function faceDesigner(key, slot) {
       if (own) srcBox.append(sourceEditor(L.read, r => { L.read = r; if (r && r.hint) { for (const k of ['decimals', 'pad', 'format']) if (r.hint[k] !== undefined && L[k] === undefined) L[k] = r.hint[k]; delete r.hint; } }));
       fields.push(srcBox);
     } else if (L.kind === 'sublabel') {
-      fields.push(n('x', 'x', { placeholder: 72 }), n('y', 'y', { placeholder: SUBLABEL_Y() }), n('size', 'size', { placeholder: 25 }), n('w', 'max width'), color('color', lookValue('dim', '#9aa0a8')));
+      fields.push(n('x', 'x', { placeholder: 72 }), n('y', 'y', { placeholder: SUBLABEL_Y() }), n('size', 'size', { placeholder: 25 }), n('w', 'max width'), color('color', lookValue('dim', '#9aa0a8')), ...fontFields());
       // Like a live value: the key's sublabel, or text chosen by its own source's value (user,
       // 2026-10-30), e.g. a second line saying which mode another simvar is in.
       const own = !!L.read;

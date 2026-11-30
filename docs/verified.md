@@ -58,6 +58,13 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-01, user (sim, Black Square Caravan) with VarDetect: the cabin light key works as a
+  click does with two steps in one press: cycle `L:var_CabinLights` 0 / 1, "+ then" sim event
+  ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE 16, 2. On and off both stick: circuits 59 / 60 and
+  LIGHT CABIN / LOGO follow, the bulbs ramp up and down, and the catch-up code sends nothing.
+  The event alone, or the L: var alone, gets undone (entry below). Likely pattern for Black
+  Square's electrical switches: write the switch L: var and send the event the click sends.
+  Multi-value sim events confirmed in the sim by the same test.
 - 2026-12-01, user (sim, Black Square Caravan) with VarDetect, compared click vs dock: the cabin
   light switch sends ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE 16, 2 and `L:var_CabinLights`
   follows. Writing the L: var instead makes Black Square's catch-up code send CABIN_LIGHTS_SET /

@@ -489,6 +489,17 @@ const text = uri => decodeURIComponent(uri);
 
   assert.strictEqual(formatValue({ decimals: 1 }, 1013.25), '1013.3');
   assert.strictEqual(formatValue({}, undefined), '---');
+  // Convert (user, 2026-12-04): only the number shown; per-value texts use the sim's value.
+  assert.strictEqual(formatValue({ convert: 'f-c', suffix: '°C' }, 70), '21°C');
+  assert.strictEqual(formatValue({ convert: 'f-c', decimals: 1 }, 50), '10.0');
+  assert.strictEqual(formatValue({ convert: 'f-c' }, 32.4), '0', 'no "-0"');
+  assert.strictEqual(formatValue({ convert: 'inhg-hpa' }, 29.92), '1013');
+  assert.strictEqual(formatValue({ convert: 'f-c', text: { 100: 'HOT' } }, 100), 'HOT');
+  {
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, convert: 'f-k' } } }] }, 'x'), /unknown conversion "f-k"/);
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, face: { layers: [{ kind: 'value', convert: 'x' }] } } } }] }, 'x'), /unknown conversion "x"/);
+  }
   // Presses that write a simvar (press.var): cycle from its current value, step, hold.
   {
     const sim3 = new FakeSim({});

@@ -535,6 +535,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.keyboard.press('Tab');
     const fuelKey = await page.evaluate(() => S.profile.pages[S.page].keys[14]);
     assert.deepStrictEqual([fuelKey.levelBar, fuelKey.levelMax, fuelKey.levelMin], [true, 21.5, undefined]);
+    // Convert (user, 2026-12-04): the number shown in other units, e.g. °F as °C.
+    await page.selectOption(`${fld('look', 'Convert')} select`, 'f-c');
+    await page.fill(`${fld('preview', 'Preview')} input`, '70');
+    await page.waitForFunction(() => /aria-label="21"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)));
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].convert), 'f-c');
     await page.click(slot(0));
 
     // Level bar on a rotary (user, 2026-11-03): an On the key option; the state bar steps aside.

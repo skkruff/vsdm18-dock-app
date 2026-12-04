@@ -80,6 +80,20 @@ function actionProblems(action, key) {
 }
 const LCD_SLOTS = 15;
 
+// Unit conversions for the number shown (user, 2026-12-04: a cabin temperature knob read in °F,
+// shown in °C). Only the shown number changes: per-value tables, state logic, level bars and
+// presses keep the sim's own value.
+const CONVERSIONS = {
+  'f-c': v => (v - 32) * 5 / 9,
+  'c-f': v => v * 9 / 5 + 32,
+  'inhg-hpa': v => v * 33.8639,
+  'hpa-inhg': v => v / 33.8639,
+  'lb-kg': v => v * 0.45359237,
+  'kg-lb': v => v / 0.45359237,
+  'gal-l': v => v * 3.785411784,
+  'l-gal': v => v / 3.785411784,
+};
+
 function levelProblems(L) {
   const out = [];
   if (L.dir !== undefined && !['right', 'left', 'up', 'down'].includes(L.dir)) out.push('direction must be right, left, up or down');
@@ -132,6 +146,9 @@ function validate(profile, file) {
         }
       }
       if (key.press) errors.push(...pressProblems(key.press, key).map(m => `${where}: ${m}`));
+      for (const L of [key, ...[key.face, ...Object.values(key.valueFaces || {}), ...Object.values(key.logicFaces || {})].filter(Boolean).flatMap(f => f.layers || [])]) {
+        if (L.convert !== undefined && !CONVERSIONS[L.convert]) errors.push(`${where}: unknown conversion "${L.convert}" (one of ${Object.keys(CONVERSIONS).join(', ')})`);
+      }
       // Press by state (user, 2026-12-01): cases { when: [{ read, is }], press }, else key.press.
       if (key.pressWhen !== undefined) {
         if (!Array.isArray(key.pressWhen)) errors.push(`${where}: press by state must be a list of cases`);
@@ -177,4 +194,4 @@ function matchProfile(profiles, aircraft) {
   return null;
 }
 
-module.exports = { loadProfiles, matchProfile, validate, isTapHold, KEY_TYPES, LOOKS };
+module.exports = { CONVERSIONS, loadProfiles, matchProfile, validate, isTapHold, KEY_TYPES, LOOKS };

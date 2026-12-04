@@ -107,7 +107,10 @@ function setType(key, v) {
 
 // Fields this type does not use; cleanUnused() removes them at save (user schema).
 const READOUT_ONLY = ['logic', 'logicFaces'];
-const FORMAT = ['decimals', 'pad', 'format', 'prefix', 'suffix', 'text', 'hideValue', 'stateBar', 'valueFont', 'valueColor'];
+const FORMAT = ['decimals', 'pad', 'format', 'prefix', 'suffix', 'text', 'hideValue', 'stateBar', 'valueFont', 'valueColor', 'convert'];
+// Unit conversions for the number shown (engine CONVERSIONS, profiles.js).
+const CONVERT_NAMES = [['', 'None'], ['f-c', '°F → °C'], ['c-f', '°C → °F'], ['inhg-hpa', 'inHg → hPa'], ['hpa-inhg', 'hPa → inHg'],
+  ['lb-kg', 'lb → kg'], ['kg-lb', 'kg → lb'], ['gal-l', 'US gal → litres'], ['l-gal', 'litres → US gal']];
 const LEGACY = ['armed', 'activeIs', 'armedIs', 'activeOr', 'armedOr'];
 const KEYPAD_ONLY = ['role', 'digit', 'vfr'];
 function unusedFields(key) {
@@ -305,6 +308,7 @@ function lookSection(key, slot) {
       out.push(field('Decimals', input(key.decimals, v => { if (v === '') delete key.decimals; else key.decimals = Number(v); changed(); }, { type: 'number', min: 0, max: 6 })));
       out.push(field('Pad', input(key.pad, v => { if (v === '') delete key.pad; else key.pad = Number(v); changed(); }, { type: 'number', min: 0, max: 8 }), 'e.g. 4 shows 7 as 0007'));
       out.push(field('Show as', select_([['', 'Number'], ['time', 'Time HH:MM (from seconds)'], ['duration', 'Stopwatch M:SS (from seconds)']], key.format || '', v => { if (v) key.format = v; else delete key.format; changed(); })));
+      out.push(field('Convert', select_(CONVERT_NAMES, key.convert || '', v => { if (v) key.convert = v; else delete key.convert; changed(); }), null, 'convert'));
       out.push(field('Unit before', input(key.prefix, v => { if (v) key.prefix = v; else delete key.prefix; changed(); }, { placeholder: 'e.g. QNH' }), null, 'units'));
       out.push(field('Unit after', input(key.suffix, v => { if (v) key.suffix = v; else delete key.suffix; changed(); }, { placeholder: 'e.g. %, RPM, FPM' })));
     }

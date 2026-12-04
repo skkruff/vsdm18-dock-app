@@ -77,6 +77,10 @@ fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the defaul
   to a sublabel (e.g. `{ "0": "ARM", "1": "OFF" }`); a value not listed shows `sublabel`. Older
   switch profiles with `text` still work (read as `sublabels`); the editor moves it over.
 - **decimals**, **pad**: readout number format (`decimals: 3` -> 124.655, `pad: 4` -> 0007).
+- **convert** (readouts, rotaries and value layers, 2026-12-04): the number shown in other units:
+  `f-c`, `c-f`, `inhg-hpa`, `hpa-inhg`, `lb-kg`, `kg-lb`, `gal-l` (US gallons), `l-gal`.
+  Decimals apply after converting. Only the shown number changes: `text` / `states` /
+  `sublabels` per value, state logic, `levelMin` / `levelMax` and presses use the sim's value.
 - **prefix**, **suffix** (readouts and value layers): units around the value, e.g. `"suffix": "%"`
   -> 75%, `"suffix": "RPM"` -> 2400 RPM, `"prefix": "QNH"` -> QNH 1013. A unit starting with a
   letter or digit gets a space. Not added to words from `text`. Value layers without their own

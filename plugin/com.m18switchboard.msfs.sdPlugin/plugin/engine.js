@@ -5,7 +5,7 @@
 //
 // Slots: 0-14 are the LCD keys (top-left first), 15-17 the round buttons (page prev / main /
 // next). display is { image(slot, uri), title(slot, text), alert(slot) }.
-const { matchProfile, isTapHold } = require('./profiles');
+const { matchProfile, isTapHold, CONVERSIONS } = require('./profiles');
 const { tiles, withKeyLook } = require('./render');
 const { DockVars, formatDuration } = require('./dockvars');
 const kp = require('./keypad');
@@ -224,15 +224,18 @@ function formatValue(key, value) {
   return withUnits(key, formatNumber(key, value));
 }
 
+
 function formatNumber(key, value) {
   if (typeof value !== 'number') return String(value);
+  if (key.convert && CONVERSIONS[key.convert]) value = CONVERSIONS[key.convert](value);
   if (key.format === 'duration') return formatDuration(value); // stopwatch: M:SS, H:MM:SS
   if (key.format === 'time') {
     // Seconds since midnight (LOCAL TIME, ZULU TIME) as HH:MM.
     const m = Math.floor(value / 60) % 1440;
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   }
-  const s = value.toFixed(key.decimals ?? 0);
+  let s = value.toFixed(key.decimals ?? 0);
+  if (/^-0(\.0+)?$/.test(s)) s = s.slice(1); // -0.3 shown as "0", not "-0"
   return key.pad ? s.padStart(key.pad, '0') : s;
 }
 
@@ -625,7 +628,7 @@ class ProfileEngine {
     };
     const valueFor = L => (L.read
       ? formatValue(L, valueOf(L.read))
-      : formatValue({ ...key, ...pick(L, ['decimals', 'pad', 'format', 'prefix', 'suffix']) }, value));
+      : formatValue({ ...key, ...pick(L, ['decimals', 'pad', 'format', 'prefix', 'suffix', 'convert']) }, value));
     // A level bar fills by the number itself: the layer's own source, or the key's value.
     const numberFor = L => { const v = L.read ? valueOf(L.read) : value; return v === undefined || v === null || v === '' ? undefined : Number(v); };
     return tiles.face(face, { iconFor, valueFor, numberFor, state, sublabel: layerSublabel(sublabel, valueOf) });
@@ -982,4 +985,4 @@ function sendValue(value, scale) {
   return Math.round(value * scale * 1e6) / 1e6; // 1e6: no 0.35000000000000003
 }
 
-module.exports = { ProfileEngine, formatValue, sourceKey, keySources, levelRange, LCD_SLOTS };
+module.exports = { ProfileEngine, formatValue, CONVERSIONS, sourceKey, keySources, levelRange, LCD_SLOTS };

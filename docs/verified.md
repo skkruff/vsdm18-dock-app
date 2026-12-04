@@ -58,6 +58,11 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-04, unit + editor tests only: save history (last 20 per profile in `history\`, beside
+  the profiles folder; the pre-history file kept on the first save; identical saves once; not
+  loaded as profiles) with a History dialog that opens a version as unsaved changes; Undo / Redo
+  (buttons, Ctrl+Z / Ctrl+Y outside text fields; a 0.8 s pause ends a step; across saves and the
+  keypad tab). Not yet used by the user.
 - 2026-12-01, unit + editor tests only: segment display fonts (DSEG7 / DSEG14 Classic, OFL):
   per-key Font, Value font, Value colour, Unlit segments; face text layers too. Characters the
   7-segment font lacks drawn in the default font; segment fonts scaled to the same capital

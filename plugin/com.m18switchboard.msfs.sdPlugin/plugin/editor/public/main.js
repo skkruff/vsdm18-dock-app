@@ -26,6 +26,9 @@ async function init() {
   bindPages();
   $('#profileSelect').addEventListener('change', e => openFile(e.target.value));
   $('#saveProfile').addEventListener('click', save);
+  $('#undo').addEventListener('click', undo);
+  $('#redo').addEventListener('click', redo);
+  $('#history').addEventListener('click', showHistory);
   $('#newProfile').addEventListener('click', () => newProfile(null));
   $('#dupProfile').addEventListener('click', () => newProfile(S.profile));
   $('#delProfile').addEventListener('click', async () => {
@@ -45,7 +48,11 @@ async function init() {
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); return; }
+    // In a text field Ctrl+Z undoes typing there, as usual; elsewhere it undoes edits.
     if (typing) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && ((k === 'z' && e.shiftKey) || k === 'y')) { e.preventDefault(); redo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key === 'c') copySel();
     else if ((e.ctrlKey || e.metaKey) && e.key === 'v') paste();
     else if (e.key === 'Delete' || e.key === 'Backspace') deleteSel();

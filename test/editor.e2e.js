@@ -553,6 +553,42 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(await page.inputValue(`${fld('look', 'Label')} textarea`), 'NEW', 'label back');
     assert.ok(await page.isChecked(`${fld('look', 'Level bar')} input`), 'level bar back');
     assert.ok(!(await page.isVisible('#dirty')), 'nothing left unsaved');
+    // Undo / redo (user, 2026-12-04): a pause ends a step; buttons and Ctrl+Z / Ctrl+Y. (Earlier
+    // edits since the profile was opened stay undoable too: not checked here.)
+    await page.uncheck(`${fld('look', 'Level bar')} input`);
+    await sleep(900);
+    await page.fill(`${fld('look', 'Label')} textarea`, 'STEP');
+    await page.type(`${fld('look', 'Label')} textarea`, ' TWO');
+    await page.click('#undo');
+    assert.strictEqual(await page.inputValue(`${fld('look', 'Label')} textarea`), 'NEW', 'the typing is one step');
+    assert.ok(!(await page.isChecked(`${fld('look', 'Level bar')} input`)), 'the earlier step stays');
+    await page.click('#undo');
+    assert.ok(await page.isChecked(`${fld('look', 'Level bar')} input`), 'second undo');
+    assert.ok(!(await page.isVisible('#dirty')), 'back to what is saved: nothing unsaved');
+    await page.click('#redo');
+    assert.ok(!(await page.isChecked(`${fld('look', 'Level bar')} input`)), 'redo');
+    assert.ok(await page.isVisible('#dirty'));
+    await page.click('.brand'); // focus out of the fields: shortcuts act on the editor
+    await page.keyboard.press('Control+y');
+    assert.strictEqual(await page.inputValue(`${fld('look', 'Label')} textarea`), 'STEP TWO', 'Ctrl+Y');
+    await page.keyboard.press('Control+z');
+    assert.strictEqual(await page.inputValue(`${fld('look', 'Label')} textarea`), 'NEW', 'Ctrl+Z');
+    // Save history (user, 2026-12-04): the save just made is the newest version; the one before
+    // it (level bar on) opens unsaved, and Undo goes back.
+    await save();
+    await page.click('#history');
+    await page.waitForSelector('.history-dialog .history-row');
+    assert.ok(await page.isVisible('.history-dialog .history-row >> nth=0 >> text=last saved'));
+    await page.click('.history-dialog .history-row >> nth=1 >> button:has-text("Open")');
+    await page.waitForSelector('.status:has-text("Opened the version")');
+    assert.ok(await page.isChecked(`${fld('look', 'Level bar')} input`), 'the earlier version');
+    assert.ok(await page.isVisible('#dirty'), 'unsaved until saved');
+    await page.click('#undo');
+    assert.ok(!(await page.isChecked(`${fld('look', 'Level bar')} input`)), 'undo leaves it');
+    assert.ok(!(await page.isVisible('#dirty')));
+    await page.click('#redo');
+    await save();
+    assert.strictEqual(file().pages[file().pages.length - 1].keys['0'].levelBar, true, 'saved again');
     await page.click('#inspector button:has-text("Custom face")');
     assert.ok(await page.isVisible('#inspector .layer:has-text("Separator")'), 'the custom face starts with the separator');
     // Level bar (user, 2026-11-03): upright, filling from the bottom, yellow below 25.

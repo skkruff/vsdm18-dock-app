@@ -102,6 +102,7 @@ function renderTabs() {
         await api('PUT', '/api/keypad', { reset: true });
         await loadKeypad();
         S.kpDirty = false; setDirty(S.dirty);
+        checkpoint(); // the reset itself is saved already: not an undo step
         renderAll();
         status('Keypad back to the built-in layout', 'good');
       } } }, 'Reset to built-in'),

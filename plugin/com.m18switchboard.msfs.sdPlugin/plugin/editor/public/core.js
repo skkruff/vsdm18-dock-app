@@ -68,11 +68,108 @@ const parseVal = v => (v === '' || v === undefined ? undefined : isNaN(Number(v)
 function setDirty(d = true) {
   S.dirty = d;
   $('#dirty').hidden = !(S.dirty || S.kpDirty);
+  if (d) noteEdit();
+}
+
+// ---------- undo / redo ----------
+// Undo (user, 2026-12-04): steps back through the edits since the profile was opened, saves
+// included. Edits in quick succession (typing a label) are one step: a step ends after a pause.
+// The keypad layout is part of the same history. The open profile's states are kept as JSON.
+const UNDO_PAUSE = 800; // ms without an edit that ends a step
+const UNDO_KEEP = 200;
+const U = { undo: [], redo: [], base: null, timer: null };
+const snapshot = () => JSON.stringify({ p: S.profile, k: S.keypad ? S.keypad.keys : null });
+
+// The state as it is now is where the next edit starts from (after loading, saving or undoing).
+function checkpoint() {
+  clearTimeout(U.timer);
+  U.timer = null;
+  U.base = S.profile ? snapshot() : null;
+  updateUndoButtons();
+}
+function resetUndo() {
+  U.undo = []; U.redo = [];
+  checkpoint();
+}
+// Called after each edit: the first edit of a step keeps the state from before it.
+function noteEdit() {
+  if (U.base === null) return;
+  if (!U.timer) {
+    if (snapshot() === U.base) return;
+    U.undo.push({ state: U.base, page: S.page });
+    if (U.undo.length > UNDO_KEEP) U.undo.shift();
+    U.redo = [];
+  }
+  clearTimeout(U.timer);
+  U.timer = setTimeout(() => { U.timer = null; U.base = snapshot(); }, UNDO_PAUSE);
+  updateUndoButtons();
+}
+function undo() { stepHistory(U.undo, U.redo, 'Undone'); }
+function redo() { stepHistory(U.redo, U.undo, 'Redone'); }
+function stepHistory(from, to, word) {
+  if (!from.length) return;
+  const entry = from.pop();
+  to.push({ state: snapshot(), page: entry.page });
+  const { p, k } = JSON.parse(entry.state);
+  S.profile = p;
+  if (S.keypad && k) S.keypad.keys = k;
+  S.page = entry.page === KP || entry.page < S.profile.pages.length ? entry.page : 0;
+  // Unsaved when it differs from what is on disk.
+  S.dirty = JSON.stringify(cleanedProfile(S.profile)) !== JSON.stringify(cleanedProfile(S.saved));
+  S.kpDirty = !!(S.keypad && S.savedKeypad) && savedForm({ k: S.keypad.keys }) !== savedForm({ k: S.savedKeypad });
+  $('#dirty').hidden = !(S.dirty || S.kpDirty);
+  checkpoint();
+  renderAll();
+  previewOnDockUpdate();
+  status(`${word}${S.page === KP ? ' (keypad)' : S.profile.pages[S.page] ? ` (${S.profile.pages[S.page].name || `page ${S.page + 1}`})` : ''}`, 'good');
+}
+function updateUndoButtons() {
+  const u = $('#undo'), r = $('#redo');
+  if (u) u.disabled = !U.undo.length && !U.timer;
+  if (r) r.disabled = !U.redo.length;
+}
+
+// ---------- save history ----------
+// The versions saved earlier (the last 20, kept by the plugin): open one in the editor, where it
+// can be looked at, saved again, or left with Undo.
+async function showHistory() {
+  if (!S.file) return;
+  let versions;
+  try { ({ versions } = await api('GET', `/api/profiles/${encodeURIComponent(S.file)}/history`)); } catch (e) { return status(e.message, 'bad'); }
+  const when = t => {
+    const d = new Date(t);
+    const day = d.toDateString() === new Date().toDateString() ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    return `${day} ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+  };
+  const dlg = el('dialog', { class: 'small-dialog history-dialog' });
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.append(el('h3', {}, `History: ${S.profile.name || S.profile.id}`),
+    versions.length ? el('div', { class: 'history-list' }, ...versions.map((v, i) => el('div', { class: 'history-row' },
+      el('span', { class: 'history-when' }, when(v.time)),
+      el('span', { class: 'muted' }, `${v.pages} page${v.pages === 1 ? '' : 's'}, ${v.keys} keys${i === 0 ? ' · last saved' : ''}`),
+      el('button', { on: { click: async () => {
+        try {
+          const p = await api('GET', `/api/profiles/${encodeURIComponent(S.file)}/history/${v.id}`);
+          close();
+          S.profile = p;
+          S.page = Math.min(S.page === KP ? 0 : S.page, p.pages.length - 1); // same page and key, to compare
+          setDirty(JSON.stringify(cleanedProfile(S.profile)) !== JSON.stringify(cleanedProfile(S.saved)));
+          noteEdit();
+          renderAll();
+          previewOnDockUpdate();
+          status(`Opened the version from ${when(v.time)}: Save to keep it, Undo to go back`, 'good');
+        } catch (e) { status(e.message, 'bad'); }
+      } } }, 'Open'))))
+      : el('p', { class: 'muted' }, 'Nothing saved yet. Each save from now on is kept here (the last 20).'),
+    el('div', { class: 'dialog-buttons' }, el('button', { on: { click: close } }, 'Close')));
+  document.body.append(dlg);
+  dlg.showModal();
 }
 
 // An edit: to the keypad layout while its tab is open, otherwise to the profile.
 function changed() {
   if (S.page === KP) { S.kpDirty = true; setDirty(S.dirty); } else setDirty(true);
+  noteEdit();
   renderGrid();
   previewOnDockUpdate(); // pages.js: a preview on the dock follows the edits
   updateRevertButton();
@@ -111,6 +208,7 @@ async function openFile(file) {
   S.selected.clear();
   $('#profileSelect').value = file;
   setDirty(false);
+  resetUndo();
   renderAll();
 }
 
@@ -141,6 +239,7 @@ async function save() {
       const r = await api('PUT', '/api/keypad', { keys: S.keypad.keys });
       S.savedKeypad = clone(S.keypad.keys);
       S.kpDirty = false;
+      checkpoint();
       updateRevertButton();
       S.keypad.builtIn = false;
       S.keypad.problems = r.problems;
@@ -168,6 +267,7 @@ async function save() {
     await api('PUT', `/api/profiles/${encodeURIComponent(S.file)}`, S.profile);
     S.saved = clone(S.profile);
     setDirty(false);
+    checkpoint();
     updateRevertButton();
     status('Saved. The dock picks it up within a second.', 'good');
     loadFilesQuiet();
@@ -244,6 +344,7 @@ function revertKey(slot) {
     ? savedForm({ k: S.keypad.keys }) === savedForm({ k: S.savedKeypad })
     : JSON.stringify(cleanedProfile(S.profile)) === JSON.stringify(cleanedProfile(S.saved));
   if (S.page === KP) { S.kpDirty = !same; setDirty(S.dirty); } else setDirty(!same);
+  noteEdit();
   renderGrid();
   previewOnDockUpdate();
   renderInspector();

@@ -64,5 +64,32 @@ for (const item of real) {
   item.keys.forEach((k, i) => { keys[i] = k.key; });
   validate({ id: 't', match: { title: ['t'] }, pages: [{ name: 'p', keys }] }, item.id);
 }
+// Save history (user, 2026-12-04): each save kept, the version on disk before the first one too;
+// identical saves once; the last 20; never loaded as profiles; one version read back.
+{
+  const file = 'c172-g1000.json';
+  const prof = store.read(file);
+  assert.deepStrictEqual(store.history(file), [], 'no history before a save');
+  const before = fs.readFileSync(path.join(dir, file), 'utf8');
+  prof.name = 'Saved once';
+  store.write(file, prof);
+  let h = store.history(file);
+  assert.strictEqual(h.length, 2, 'the version on disk, then the save');
+  assert.strictEqual(fs.readFileSync(path.join(store.historyDir(file), `${h[1].id}.json`), 'utf8'), before, 'the oldest is the file as it was');
+  assert.strictEqual(store.readVersion(file, h[0].id).name, 'Saved once');
+  assert.ok(h[0].pages > 0 && h[0].keys > 0, 'pages and keys counted');
+  store.write(file, prof);
+  assert.strictEqual(store.history(file).length, 2, 'an identical save is not kept twice');
+  for (let i = 0; i < 25; i++) { prof.name = `Save ${i}`; store.write(file, prof); }
+  h = store.history(file);
+  assert.strictEqual(h.length, 20, 'the last 20');
+  assert.strictEqual(store.readVersion(file, h[0].id).name, 'Save 24', 'newest first');
+  assert.ok(h.every((v, i) => i === 0 || v.time < h[i - 1].time));
+  assert.deepStrictEqual(store.load().errors, [], 'history is not loaded as profiles');
+  assert.ok(!store.list().some(p => /history/.test(p.file)));
+  assert.throws(() => store.readVersion(file, '../x'), /bad version/);
+  assert.throws(() => store.history('../evil.json'), /bad file name/);
+}
+
 fs.rmSync(base, { recursive: true });
 console.log(`store: PASS (${real.length} shipped library items valid)`);

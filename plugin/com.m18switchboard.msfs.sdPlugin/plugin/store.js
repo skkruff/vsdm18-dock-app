@@ -9,6 +9,10 @@ const { migrateProfile, migrateKey } = require('./migrate');
 const migrateItem = item => ({ ...item, keys: (item.keys || []).map(g => ({ ...g, key: migrateKey(g.key) })) });
 
 const FILE_RE = /^[A-Za-z0-9_.-]+\.json$/;
+// Save history (user, 2026-12-04): the last HISTORY_KEEP saved versions of each profile, in
+// history/<profile file name>/<time saved, ms>.json beside the profiles folder (never loaded).
+const HISTORY_KEEP = 20;
+const VERSION_RE = /^\d+\.json$/;
 
 // Writes JSON whole: a temporary file, then a rename, so a crash or power cut never leaves half a
 // file behind (review 2026-10-30: library, settings and keypad were written in place).
@@ -105,8 +109,63 @@ class ProfileStore {
   }
 
   // Validates, then writes atomically (temp file + rename) so a half-written file is never loaded.
+  // Each save is kept in the profile's history; a history that cannot be written is logged and
+  // never stops the save.
   write(file, profile) {
-    writeJson(this._path(file), validate(profile, file)); // in the current model
+    const p = this._path(file);
+    const data = validate(profile, file); // in the current model
+    try { this._remember(file, p, JSON.stringify(data, null, 2) + '\n'); } catch (e) { this.log('save history not kept', { file, error: e.message }); }
+    writeJson(p, data);
+  }
+
+  historyDir(file) {
+    this._path(file); // checks the name
+    return path.join(path.dirname(this.dir), 'history', file.replace(/\.json$/, ''));
+  }
+
+  _versions(file) {
+    const dir = this.historyDir(file); // a bad name throws here, not as "no history"
+    let names = [];
+    try { names = fs.readdirSync(dir).filter(n => VERSION_RE.test(n)); } catch { /* none yet */ }
+    return names.map(n => Number(n.slice(0, -5))).sort((a, b) => a - b);
+  }
+
+  // Keeps the version being saved; the first time, the version already on disk goes in first (so
+  // the first save under history can be undone too). Identical saves are not kept twice.
+  _remember(file, p, text) {
+    const dir = this.historyDir(file);
+    fs.mkdirSync(dir, { recursive: true });
+    const at = t => path.join(dir, `${t}.json`);
+    let times = this._versions(file);
+    if (!times.length && fs.existsSync(p)) {
+      const old = fs.readFileSync(p, 'utf8');
+      if (old !== text) { const t = Math.floor(fs.statSync(p).mtimeMs); fs.writeFileSync(at(t), old); times = [t]; }
+    }
+    const newest = times[times.length - 1];
+    if (newest !== undefined && fs.readFileSync(at(newest), 'utf8') === text) return;
+    let t = Date.now();
+    if (newest !== undefined && t <= newest) t = newest + 1;
+    fs.writeFileSync(at(t), text);
+    times.push(t);
+    for (const old of times.slice(0, Math.max(0, times.length - HISTORY_KEEP))) fs.unlinkSync(at(old));
+  }
+
+  // Newest first: [{ id, time, pages, keys }].
+  history(file) {
+    return this._versions(file).reverse().map(t => {
+      let pages = 0, keys = 0;
+      try {
+        const v = JSON.parse(fs.readFileSync(path.join(this.historyDir(file), `${t}.json`), 'utf8'));
+        pages = (v.pages || []).length;
+        keys = (v.pages || []).reduce((n, pg) => n + Object.keys(pg.keys || {}).length, 0);
+      } catch { /* listed anyway */ }
+      return { id: String(t), time: t, pages, keys };
+    });
+  }
+
+  readVersion(file, id) {
+    if (!/^\d+$/.test(String(id))) throw new Error(`bad version ${id}`);
+    return migrateProfile(JSON.parse(fs.readFileSync(path.join(this.historyDir(file), `${id}.json`), 'utf8')));
   }
 
   // Deleting keeps a .bak copy beside the folder's files (not loaded, since it is not .json).

@@ -198,6 +198,9 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
       store.write(decodeURIComponent(m[1]), await readBody(req));
       return { ok: true };
     }],
+    // Save history (user, 2026-12-04): the versions kept, and one of them to open in the editor.
+    ['GET', /^\/api\/profiles\/([^/]+)\/history$/, (m) => ({ versions: store.history(decodeURIComponent(m[1])) })],
+    ['GET', /^\/api\/profiles\/([^/]+)\/history\/(\d+)$/, (m) => store.readVersion(decodeURIComponent(m[1]), m[2])],
     ['DELETE', /^\/api\/profiles\/([^/]+)$/, (m) => { store.remove(decodeURIComponent(m[1])); return { ok: true }; }],
     ['GET', /^\/api\/icons$/, () => iconList()],
     ['GET', /^\/api\/inputs$/, async () => {

@@ -224,3 +224,9 @@ table.value-table select, table.value-table input { width: 100%; }
 
 /* A colour that can be unset (key font colours, unlit segments): a swatch, not a full-width bar. */
 input[type=color].swatch { width: 44px; flex: none; padding: 0 2px; }
+
+/* Save history dialog */
+.history-list { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow: auto; margin-bottom: 10px; }
+.history-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.history-when { white-space: nowrap; }
+dialog.history-dialog { height: fit-content; max-height: 80vh; width: min(560px, 92vw); }

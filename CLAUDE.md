@@ -40,7 +40,9 @@ one key at a time (`docs/hardware.md`).
 need their L: var written and the click's event sent in one press (`verified.md`); Press by state
 (`pressWhen`, Function > By state) for keys that act differently by sim state (AP UP / DN),
 confirmed in the sim; segment display fonts (7- / 14-Segment, per-key font, value font and
-colour, unlit segments).
+colour, unlit segments). 2026-12-04: save history (last 20 versions per profile, History
+dialog) and Undo / Redo in the editor. The user: personal use only (no sharing plans for now);
+no airliners, so no PMDG / Fenix style SDK events needed; next aircraft after the Caravan: A2A.
 Next (user): finish the Vixxen layout, then a more complex aircraft (Black Square Caravan or Baron),
 then Phase 4b leftovers (`docs/design-notes.md`) and Phase 5 per `DESIGN_BRIEF.md`.
 

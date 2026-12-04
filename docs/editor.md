@@ -12,6 +12,14 @@ never touches this folder: shipped profiles are copied in only when you don't ha
 
 - **Header**: profile picker, New / Duplicate / Delete (keeps a `.bak`), Save (Ctrl+S), sim status
   and which profile the dock is using.
+- **Undo / Redo** (header, Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z outside text fields; inside one they
+  undo typing as usual): every edit since the profile was opened, across saves and the keypad
+  tab. Edits less than 0.8 s apart (typing a label) are one step. Undo back to what is saved and
+  "unsaved changes" goes away.
+- **History** (header): the last 20 saved versions of the profile, kept by the plugin in
+  `history\<profile>\` beside the profiles folder (the version on disk before the first save is
+  kept too). **Open** shows one in the editor, on the same page and key, as unsaved changes: Save
+  to keep it, Undo to go back.
 - **Aircraft Profile**: name, File ID, the two announcement lines shown when the aircraft loads
   (**Preview Announcement** plays it on the dock, sliding as on loading), and the file paths it
   matches (part of the aircraft's path, e.g. its folder; one per line). "Add loaded aircraft" adds the loaded aircraft's folder, keeping the others. Title and ATC model matching still

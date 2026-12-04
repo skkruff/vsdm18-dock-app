@@ -58,6 +58,14 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-05, user (sim, Black Square Caravan) with VarDetect: the generator switch is
+  `L:var_GeneratorSwitch` 0 = centre, 1 = RESET, 2 = TRIP (the manual lists only 1 and 2), spring
+  loaded; the aircraft sends TOGGLE_ALTERNATOR1 itself when the switch reaches 1 or 2. Sending the
+  K event from the dock as well gave two toggles (or the catch-up code toggled back). Working: Press
+  by state on `L:var_GeneratorOffIndicator_readonly` (1: hold sets 1, release 0; otherwise: hold
+  sets 2, release 0), no K event; the dock capture matches the click's. The 3D switch does not
+  move (cosmetic; no variable for it seen). Likely pattern for Black Square's other spring-loaded
+  switches (external power 1 / 2, deice 0 / 2 with a momentary 1).
 - 2026-12-04, unit + editor tests only: colour bands on face Live value layers (text colour by
   the number as shown, after convert).
 - 2026-12-04, unit + editor tests only: level bar Show position (a line at the value, on keys

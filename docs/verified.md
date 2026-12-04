@@ -58,6 +58,8 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-04, unit + editor tests only: colour bands on face Live value layers (text colour by
+  the number as shown, after convert).
 - 2026-12-04, unit + editor tests only: level bar Show position (a line at the value, on keys
   and face level layers). Drawn as a polygon like the fill (VSD Craft ignores clip-path), so it
   should look the same on the dock; not yet seen there.

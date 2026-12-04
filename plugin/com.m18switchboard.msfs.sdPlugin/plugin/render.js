@@ -259,10 +259,15 @@ function bar(state, b = style.bar) {
 // shows the empty outline.
 const LEVEL_DIRS = ['right', 'left', 'up', 'down'];
 function levelColor(L, v) {
-  const bands = Array.isArray(L.bands) ? L.bands : [];
+  return bandColor(L.bands, v, L.color || style.on);
+}
+// Colour bands (level bars 2026-11-03, live values 2026-12-04): below / above a value, the
+// tightest band holding v wins; else the fallback colour.
+function bandColor(bands, v, fallback) {
+  if (!Array.isArray(bands) || typeof v !== 'number' || Number.isNaN(v)) return fallback;
   const below = bands.filter(b => typeof b.below === 'number' && v < b.below).sort((a, b) => a.below - b.below)[0];
   const above = bands.filter(b => typeof b.above === 'number' && v > b.above).sort((a, b) => b.above - a.above)[0];
-  return (below || above || {}).color || L.color || style.on;
+  return (below || above || {}).color || fallback;
 }
 function level(L, v, b) {
   const sw = style.clearWidth;
@@ -488,7 +493,9 @@ const tiles = {
         if (ic) body += placedIcon(ic.uri, ic.box, { x, y, w, h }, `c${n}`, L.crop);
       } else if (L.kind === 'text' || L.kind === 'value') {
         const text = L.kind === 'value' ? ctx.valueFor(L) : (L.text || '');
-        body += lines(text, y, { size: num(L.size, 26), color: L.color || (L.kind === 'value' ? style.readout : style.label), x, width: num(L.w, 136), font: L.font, value: L.kind === 'value', ...(L.unlit ? { unlit: L.unlit } : {}) });
+        const plain = L.color || (L.kind === 'value' ? style.readout : style.label);
+        const color = L.kind === 'value' && L.bands && ctx.shownNumberFor ? bandColor(L.bands, ctx.shownNumberFor(L), plain) : plain;
+        body += lines(text, y, { size: num(L.size, 26), color, x, width: num(L.w, 136), font: L.font, value: L.kind === 'value', ...(L.unlit ? { unlit: L.unlit } : {}) });
       } else if (L.kind === 'sublabel') {
         // The key's sublabel for what it shows now (per value or per armable step).
         const sx = num(L.x, 72), sy = num(L.y, Math.round(style.bar.y * 0.78));

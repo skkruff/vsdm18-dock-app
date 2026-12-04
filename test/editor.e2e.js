@@ -540,6 +540,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.fill(`${fld('preview', 'Preview')} input`, '70');
     await page.waitForFunction(() => /aria-label="21"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)));
     assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].convert), 'f-c');
+    // Live value colour bands (user, 2026-12-04): red above 25 (°C, as shown).
+    await page.click('#inspector button:has-text("Custom face")');
+    await page.check('#inspector .layer:has(strong:text-is("Live value")) .layer-head input[type=radio]');
+    await page.click('#inspector .layer.active button:has-text("+ colour band")');
+    await page.selectOption('#inspector .layer.active .level-bands select', 'above');
+    await page.fill('#inspector .layer.active .level-bands input[type=number]', '20');
+    await page.evaluate(() => { const i = document.querySelector('#inspector .layer.active .level-bands input[type=color]'); i.value = '#ff0000'; i.dispatchEvent(new Event('input')); });
+    await page.waitForFunction(() => /fill="#ff0000"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)), null, { timeout: 5000 });
+    assert.deepStrictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].face.layers.find(l => l.kind === 'value').bands), [{ above: 20, color: '#ff0000' }]);
+    await page.evaluate(() => { delete S.profile.pages[S.page].keys[14].face; changed(); renderInspector(); });
     // Level bar Show position (user, 2026-12-04).
     await page.selectOption(`${fld('look', 'Show')} select`, 'position');
     assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].levelShow), 'position');

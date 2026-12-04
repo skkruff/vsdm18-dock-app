@@ -100,8 +100,13 @@ function levelProblems(L) {
   if (L.show !== undefined && !['fill', 'position'].includes(L.show)) out.push('show must be fill or position');
   for (const k of ['min', 'max']) if (L[k] !== undefined && typeof L[k] !== 'number') out.push(`${k} must be a number`);
   if (typeof L.min === 'number' && typeof L.max === 'number' && L.min === L.max) out.push('needs min and max to differ');
-  if (L.bands !== undefined && !Array.isArray(L.bands)) out.push('bands must be a list');
-  for (const [i, b] of (Array.isArray(L.bands) ? L.bands : []).entries()) {
+  if (L.bands !== undefined) out.push(...bandProblems(L.bands));
+  return out;
+}
+function bandProblems(bands) {
+  if (!Array.isArray(bands)) return ['bands must be a list'];
+  const out = [];
+  for (const [i, b] of bands.entries()) {
     if ((typeof b.below === 'number') === (typeof b.above === 'number')) out.push(`band ${i + 1} needs either "below" or "above" a number`);
     if (!b.color) out.push(`band ${i + 1} needs a colour`);
   }
@@ -143,6 +148,7 @@ function validate(profile, file) {
           if (!['icon', 'text', 'value', 'sublabel', 'separator', 'bar', 'rect', 'level', 'border'].includes(L.kind)) errors.push(`${where}: ${name}: unknown layer ${L.kind}`);
           if (L.kind === 'bar' && L.look !== undefined && !LOOKS.includes(L.look)) errors.push(`${where}: ${name}: bar look must be on, armed, off, clear or none`);
           if (L.kind === 'level') errors.push(...levelProblems(L).map(m => `${where}: ${name}: level bar ${m}`));
+          if (L.kind === 'value' && L.bands !== undefined) errors.push(...bandProblems(L.bands).map(m => `${where}: ${name}: live value ${m}`));
           if ((L.kind === 'value' || L.kind === 'sublabel' || L.kind === 'level') && L.read) errors.push(...sourceProblems(L.read).map(m => `${where}: ${name}: ${L.kind} layer source ${m}`));
         }
       }

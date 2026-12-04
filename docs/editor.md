@@ -164,7 +164,8 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     right, right to left, bottom to top, top to bottom; turning it upright moves it to the key's
     right edge), "empty at" / "full at", fill and outline colours, the key's value or its own
     source, and optional colour bands ("+ colour band": below or above a value, e.g. yellow below
-    25, red below 10). "+ Value face" adds a separate face shown for one sim value (e.g. per
+    25, red below 10). **Live value** layers have colour bands too: the text changes colour below
+    or above a number, compared as shown (after convert, so °C on a °F knob). "+ Value face" adds a separate face shown for one sim value (e.g. per
     switch position). Drag on the big preview to move
     the selected layer, or type positions (key units 0-144). A **Border** layer outlines the whole key (thickness,
     colour, corner). **↔ centre** / **↕ centre** on each

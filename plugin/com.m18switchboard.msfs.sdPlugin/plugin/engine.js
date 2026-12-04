@@ -631,7 +631,13 @@ class ProfileEngine {
       : formatValue({ ...key, ...pick(L, ['decimals', 'pad', 'format', 'prefix', 'suffix', 'convert']) }, value));
     // A level bar fills by the number itself: the layer's own source, or the key's value.
     const numberFor = L => { const v = L.read ? valueOf(L.read) : value; return v === undefined || v === null || v === '' ? undefined : Number(v); };
-    return tiles.face(face, { iconFor, valueFor, numberFor, state, sublabel: layerSublabel(sublabel, valueOf) });
+    // The number as shown (after Convert), for a live value's colour bands (user, 2026-12-04).
+    const shownNumberFor = L => {
+      const n = numberFor(L);
+      const c = L.convert || (L.read ? undefined : key.convert);
+      return n === undefined || Number.isNaN(n) || !c || !CONVERSIONS[c] ? n : CONVERSIONS[c](n);
+    };
+    return tiles.face(face, { iconFor, valueFor, numberFor, shownNumberFor, state, sublabel: layerSublabel(sublabel, valueOf) });
   }
 
   // State logic: faces and sublabels per step (logicFaces: { index | 'otherwise': face }).

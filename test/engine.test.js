@@ -503,6 +503,18 @@ const text = uri => decodeURIComponent(uri);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, levelShow: 'dot' } } }] }, 'x'), /show must be fill or position/);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, face: { layers: [{ kind: 'level', show: 'dot' }] } } } }] }, 'x'), /show must be fill or position/);
   }
+  // Live value colour bands (user, 2026-12-04): the number as shown (after convert) decides.
+  {
+    const eB = new ProfileEngine({ redrawMs: 0, sim: new FakeSim({}), display: { image() {}, title() {}, alert() {} }, profiles: [], renderer: new Renderer(null) });
+    const k = { type: 'readout', read: { var: 'X', unit: 'number' }, convert: 'f-c', face: { layers: [{ kind: 'value', color: '#00ff00', bands: [{ above: 25, color: '#ff0000' }, { below: 15, color: '#0000ff' }] }] } };
+    const col = v => (text(eB.keyImage(k, v)).match(/aria-label="[^"]*" d="[^"]+" fill="([^"]+)"/) || [])[1];
+    assert.strictEqual(col(70), '#00ff00', '21 °C: plain');
+    assert.strictEqual(col(80), '#ff0000', '27 °C: above 25');
+    assert.strictEqual(col(55), '#0000ff', '13 °C: below 15');
+    assert.strictEqual(col(undefined), '#00ff00', 'no value: plain');
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, face: { layers: [{ kind: 'value', bands: [{ color: '#f00' }] }] } } } }] }, 'x'), /live value band 1 needs either/);
+  }
   // Convert (user, 2026-12-04): only the number shown; per-value texts use the sim's value.
   assert.strictEqual(formatValue({ convert: 'f-c', suffix: '°C' }, 70), '21°C');
   assert.strictEqual(formatValue({ convert: 'f-c', decimals: 1 }, 50), '10.0');

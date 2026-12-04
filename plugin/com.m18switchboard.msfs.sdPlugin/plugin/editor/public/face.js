@@ -251,6 +251,7 @@ function faceDesigner(key, slot) {
         el('label', { class: 'row' }, el('input', { type: 'radio', name: `vsrc${i}`, checked: own ? true : null, on: { change: () => { L.read = { var: '', unit: 'number' }; changed(); renderInspector(); } } }), ' its own source'));
       if (own) srcBox.append(sourceEditor(L.read, r => { L.read = r; if (r && r.hint) { for (const k of ['decimals', 'pad', 'format']) if (r.hint[k] !== undefined && L[k] === undefined) L[k] = r.hint[k]; delete r.hint; } }));
       fields.push(srcBox);
+      fields.push(colourBands(L, update, 'value'));
     } else if (L.kind === 'sublabel') {
       fields.push(n('x', 'x', { placeholder: 72 }), n('y', 'y', { placeholder: SUBLABEL_Y() }), n('size', 'size', { placeholder: 25 }), n('w', 'max width'), color('color', lookValue('dim', '#9aa0a8')), ...fontFields());
       // Like a live value: the key's sublabel, or text chosen by its own source's value (user,
@@ -350,7 +351,13 @@ function levelFields(L, i, n, color, update) {
     el('label', { class: 'row' }, el('input', { type: 'radio', name: `lsrc${i}`, checked: own ? true : null, on: { change: () => { L.read = { var: '', unit: 'number' }; changed(); renderInspector(); } } }), ' its own source'));
   if (own) srcBox.append(sourceEditor(L.read, r => { L.read = r || { var: '', unit: 'number' }; if (r) delete r.hint; }));
   box.append(srcBox);
-  // Colour bands: hidden until the first one is added, so a plain bar stays plain.
+  box.append(colourBands(L, update, 'level'));
+  return box;
+}
+
+// Colour bands: a colour below or above a value, for level bars (the fill) and live values (the
+// text, user 2026-12-04). Hidden until the first one is added, so a plain layer stays plain.
+function colourBands(L, update, kind) {
   const bands = Array.isArray(L.bands) ? L.bands : [];
   const list = el('div', { class: 'level-bands' });
   bands.forEach((b, j) => {
@@ -359,21 +366,29 @@ function levelFields(L, i, n, color, update) {
     list.append(el('div', { class: 'inline' },
       select_([['below', 'below'], ['above', 'above']], side, v => { const val = b[side]; delete b.below; delete b.above; b[v] = val; changed(); renderInspector(); }),
       input(at, v => { delete b.below; delete b.above; b[side] = v === '' ? 0 : Number(v); update(); }, { type: 'number', class: 'narrow' }),
-      'fill',
+      kind === 'level' ? 'fill' : 'colour',
       el('input', { type: 'color', value: b.color || '#ffcc00', on: { input: e => { b.color = e.target.value; update(); } } }),
       el('button', { title: 'Remove this band', on: { click: () => { bands.splice(j, 1); if (!bands.length) delete L.bands; changed(); renderInspector(); } } }, '✕')));
   });
-  list.append(el('button', { class: 'add-or', title: 'A different fill colour below or above a value, e.g. yellow below 25', on: { click: () => {
+  list.append(el('button', { class: 'add-or', title: kind === 'level' ? 'A different fill colour below or above a value, e.g. yellow below 25' : 'A different colour below or above a value, e.g. red above 100', on: { click: () => {
     L.bands = bands;
-    const range = (L.max ?? 100) - (L.min ?? 0);
-    const lowest = bands.filter(b => typeof b.below === 'number').map(b => b.below);
-    const next = lowest.length ? Math.round(Math.min(...lowest) * 0.4) : Math.round((L.min ?? 0) + range * 0.25);
-    bands.push({ below: next, color: lowest.length ? '#ff3b3b' : '#ffcc00' });
+    if (kind === 'level') {
+      const range = (L.max ?? 100) - (L.min ?? 0);
+      const lowest = bands.filter(b => typeof b.below === 'number').map(b => b.below);
+      const next = lowest.length ? Math.round(Math.min(...lowest) * 0.4) : Math.round((L.min ?? 0) + range * 0.25);
+      bands.push({ below: next, color: lowest.length ? '#ff3b3b' : '#ffcc00' });
+    } else {
+      const last = bands[bands.length - 1];
+      bands.push(last ? { ...last, color: '#ff3b3b' } : { above: 0, color: '#ffcc00' });
+    }
     changed(); renderInspector();
   } } }, '+ colour band'));
-  if (bands.length) list.prepend(el('div', { class: 'muted' }, 'When the value is in a band, the band\'s colour fills the bar; in two, the tighter one wins. Otherwise the fill colour above.'));
-  box.append(list);
-  return box;
+  if (bands.length) {
+    list.prepend(el('div', { class: 'muted' }, kind === 'level'
+      ? 'When the value is in a band, the band\'s colour fills the bar; in two, the tighter one wins. Otherwise the fill colour above.'
+      : 'When the number shown (after convert) is in a band, it takes the band\'s colour; in two, the tighter one wins. Otherwise the colour above.'));
+  }
+  return list;
 }
 
 // Layers placed by their centre (text, values, sublabel, separator) centre at 72; boxes (icon, state

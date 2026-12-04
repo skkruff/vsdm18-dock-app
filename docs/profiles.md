@@ -137,6 +137,8 @@ fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the defaul
     "#ff3b3b" }, { "above": 90, "color": … }]`; the tightest band the value is in sets the fill.
     Without `read` it shows the key's value; with `read`, its own source (e.g. a fuel quantity on a
     fuel pump key). Position defaults to the standard bar; an unknown value shows the outline only.
+  - Live value layers (`"kind": "value"`) take `bands` too (2026-12-04): the text's colour, compared
+    with the number as shown (after `convert`, the layer's or, showing the key's value, the key's).
   Layers without a `color` follow Key Appearance Defaults (editor). A text-only key with no
   sim source is a `button` with a face.
 

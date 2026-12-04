@@ -122,7 +122,7 @@ function unusedFields(key) {
   if (key.type === 'readout' && key.logic) out.push(...['states', 'otherwise', 'sublabels', 'valueIcons', 'valueFaces', ...FORMAT].filter(f => key[f] !== undefined && f !== 'separator'));
   if (key.type === 'keypad' && key.separator !== undefined) out.push('separator');
   if (key.type === 'keypad' && key.border !== undefined) out.push('border');
-  if (!['rotary', 'readout'].includes(key.type)) out.push(...['levelBar', 'levelMin', 'levelMax'].filter(f => key[f] !== undefined));
+  if (!['rotary', 'readout'].includes(key.type)) out.push(...['levelBar', 'levelMin', 'levelMax', 'levelShow'].filter(f => key[f] !== undefined));
   if (key.type === 'decor' || key.type === 'keypad') out.push(...['read', 'press', 'pressWhen', 'states', 'otherwise', 'sublabels', 'valueIcons', 'valueFaces'].filter(f => key[f] !== undefined));
   return [...new Set(out)];
 }
@@ -289,12 +289,14 @@ function lookSection(key, slot) {
       // Level bar (rotaries 2026-11-17, readouts 2026-11-30): filled by the value between its ends;
       // a rotary's ends default to its step's minimum and maximum.
       const stepRange = levelRangeOf({ press: key.press, pressWhen: key.pressWhen });
-      out.push(dimmed(tick('Level bar', key.levelBar, v => { if (v) key.levelBar = true; else { delete key.levelBar; delete key.levelMin; delete key.levelMax; } },
+      out.push(dimmed(tick('Level bar', key.levelBar, v => { if (v) key.levelBar = true; else { delete key.levelBar; delete key.levelMin; delete key.levelMax; delete key.levelShow; } },
         'A bar filled by the value, between Empty at and Full at below'), faced));
       if (key.levelBar && !faced) {
         const end = (k, name, d) => field(name, input(key[k], v => { if (v === '' || isNaN(Number(v))) delete key[k]; else key[k] = Number(v); changed(); },
           { type: 'number', placeholder: String(d) }), key.type === 'rotary' ? 'Empty: the step\'s limit' : 'Empty: ' + d);
         out.push(end('levelMin', 'Empty at', stepRange.min), end('levelMax', 'Full at', stepRange.max));
+        out.push(field('Show', select_([['fill', 'Fill'], ['position', 'Position']], key.levelShow || 'fill', v => { if (v === 'position') key.levelShow = v; else delete key.levelShow; changed(); }),
+          'Fill: filled up to the value. Position: a line where the value is.'));
       }
       out.push(dimmed(tick('State bar', key.stateBar, v => { if (v) key.stateBar = true; else delete key.stateBar; }, 'A bar coloured per value by the status bar column above (green, white, red, clear, or none)'),
         faced || (key.levelBar ? 'Replaced by the level bar' : '')));

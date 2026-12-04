@@ -271,8 +271,9 @@ function level(L, v, b) {
   if (typeof v !== 'number' || Number.isNaN(v)) return track;
   const min = num(L.min, 0), max = num(L.max, 100);
   const f = max === min ? 0 : Math.max(0, Math.min(1, (v - min) / (max - min)));
-  if (f === 0) return track;
   const dir = LEVEL_DIRS.includes(L.dir) ? L.dir : 'right';
+  if (L.show === 'position') return track + levelMarker(L, v, b, f, dir);
+  if (f === 0) return track;
   // The fill is the bar's rounded shape cut at the level, drawn as a polygon. Not a clip path:
   // VSD Craft's renderer ignores clip-path, so the square fill showed past the round ends
   // (user, on the dock, 2026-11-03).
@@ -287,6 +288,27 @@ function level(L, v, b) {
   if (shape.length < 3) return track;
   const d = shape.map((p, i) => `${i ? 'L' : 'M'}${round2(p[0])} ${round2(p[1])}`).join('') + 'Z';
   return `<path d="${d}" fill="${esc(levelColor(L, v))}"/>` + track;
+}
+// Show position (user, 2026-12-04): a line across the bar where the value is, instead of a fill.
+// A slice of the space inside the outline (drawn over it, so it is never hidden by it), following
+// the round ends; about 6 wide on the standard bar, kept whole inside the bar at either end, and
+// far enough in at the ends to stay a clear line rather than a sliver of the rounded corner.
+function levelMarker(L, v, outer, f, dir) {
+  const sw = style.clearWidth + 1;
+  const b = { x: outer.x + sw, y: outer.y + sw, w: Math.max(0, outer.w - 2 * sw), h: Math.max(0, outer.h - 2 * sw), r: Math.max(0, (outer.r || 0) - sw) };
+  const across = dir === 'right' || dir === 'left';
+  const len = across ? b.w : b.h;
+  const t = Math.max(4, Math.min(9, len * 0.06));
+  const end = Math.max(t / 2, Math.min(b.r * 0.6, len / 2)); // in from the ends: mostly full height
+  const pos = Math.max(end, Math.min(len - end, len * f));
+  const at = across ? (dir === 'right' ? b.x + pos : b.x + b.w - pos) : (dir === 'down' ? b.y + pos : b.y + b.h - pos);
+  const i = across ? 0 : 1;
+  const cutAt = K => (a, c) => { const s = (K - a[i]) / (c[i] - a[i]); return across ? [K, a[1] + s * (c[1] - a[1])] : [a[0] + s * (c[0] - a[0]), K]; };
+  let shape = clipPolygon(roundedRectPoints(b), p => p[i] >= at - t / 2, cutAt(at - t / 2));
+  shape = clipPolygon(shape, p => p[i] <= at + t / 2, cutAt(at + t / 2));
+  if (shape.length < 3) return '';
+  const d = shape.map((p, k) => `${k ? 'L' : 'M'}${round2(p[0])} ${round2(p[1])}`).join('') + 'Z';
+  return `<path d="${d}" fill="${esc(levelColor(L, v))}"/>`;
 }
 const round2 = n => Math.round(n * 100) / 100;
 // A rounded rectangle as a polygon (each corner as a quarter circle of 8 segments).
@@ -450,7 +472,8 @@ const tiles = {
   //                                                                or always look (on|armed|off|clear)
   //   { kind: 'separator', x, y, w, h, r, color }                 a rounded line, centred on (x, y)
   //   { kind: 'rect', x, y, w, h, r, color }
-  //   { kind: 'level', x, y, w, h, r, dir, min, max, color, track, bands, read? }
+  //   { kind: 'level', x, y, w, h, r, dir, min, max, color, track, bands, show, read? }
+  //                                                                show: 'position' = a line, not a fill
   //   { kind: 'border', w, color, r }                              a whole-key outline (w: thickness)
   //                                                                a bar filled by the value: see level()
   // ctx: { iconFor(name) -> { uri, box } | null, valueFor(layer) -> string, numberFor(layer), state }

@@ -92,7 +92,9 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     while it has no changes. On an empty slot it brings back a key deleted since the save.
   - **On the key** (readouts and rotaries): **Show value**, **Level bar** (readouts and
     rotaries: filled by the value between **Empty at** and **Full at**, in the state bar's place; a
-    rotary's ends default to its step's minimum and maximum, a readout's to 0 and 100), **State bar** (coloured by the
+    rotary's ends default to its step's minimum and maximum, a readout's to 0 and 100; **Show**:
+    Fill, or Position for a line where the value is; face level layers have the same choice),
+    **State bar** (coloured by the
     look per value, e.g. a COM receive readout: label, OFF sublabel, green bar) and
     **Separator** (a line under the label). Dimmed when the key has a custom face, which has its
     own layers.

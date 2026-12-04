@@ -603,7 +603,7 @@ class ProfileEngine {
       // Automatic look options (user, 2026-11-03): hide the number; a state bar from the look per value.
       const opts = { showValue: !key.hideValue, state: key.stateBar ? (value === undefined ? 'clear' : (lookup(key.states, value) || key.otherwise || 'clear')) : undefined };
       // A level bar takes the state bar's place, filled between its range's ends.
-      if (key.levelBar) opts.state = { level: { ...levelRange(key), value: value === undefined || value === '' ? undefined : Number(value) } };
+      if (key.levelBar) opts.state = { level: { ...levelRange(key), ...(key.levelShow === 'position' ? { show: 'position' } : {}), value: value === undefined || value === '' ? undefined : Number(value) } };
       const icon = this.renderer.icon(key.icon, key.iconState || null);
       return icon
         ? tiles.iconReadout(icon, formatValue(key, value), this.renderer.iconBox(key.icon, key.iconState || null), sublabelFor(key, value), opts)

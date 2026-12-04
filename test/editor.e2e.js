@@ -540,6 +540,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.fill(`${fld('preview', 'Preview')} input`, '70');
     await page.waitForFunction(() => /aria-label="21"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)));
     assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].convert), 'f-c');
+    // Level bar Show position (user, 2026-12-04).
+    await page.selectOption(`${fld('look', 'Show')} select`, 'position');
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].levelShow), 'position');
+    await page.uncheck(`${fld('look', 'Level bar')} input`);
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].levelShow), undefined, 'goes with the level bar');
+    await page.check(`${fld('look', 'Level bar')} input`);
+    await page.fill(`${fld('look', 'Full at')} input`, '21.5');
+    await page.keyboard.press('Tab');
     await page.click(slot(0));
 
     // Level bar on a rotary (user, 2026-11-03): an On the key option; the state bar steps aside.

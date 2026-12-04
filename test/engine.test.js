@@ -489,6 +489,20 @@ const text = uri => decodeURIComponent(uri);
 
   assert.strictEqual(formatValue({ decimals: 1 }, 1013.25), '1013.3');
   assert.strictEqual(formatValue({}, undefined), '---');
+  // Level bar Show position (user, 2026-12-04): a line where the value is, moving with it, drawn
+  // over the outline; a fill otherwise.
+  {
+    const eL = new ProfileEngine({ redrawMs: 0, sim: new FakeSim({}), display: { image() {}, title() {}, alert() {} }, profiles: [], renderer: new Renderer(null) });
+    const k = { type: 'readout', read: { var: 'X', unit: 'number' }, levelBar: true, levelShow: 'position', hideValue: true };
+    const marker = v => { const m = text(eL.keyImage(k, v)).match(/stroke-width="\d+"\/><path d="M([\d.]+) /); return m && Number(m[1]); };
+    assert.ok(marker(20) < marker(50) && marker(50) < marker(80), 'the line moves with the value, after the outline');
+    assert.ok(marker(0) !== null && marker(100) !== null && marker(-5) === marker(0), 'shown at the ends, clamped outside the range');
+    const fill = text(eL.keyImage({ ...k, levelShow: undefined }, 50));
+    assert.doesNotMatch(fill, /stroke-width="\d+"\/><path d="M/, 'a fill is drawn under the outline');
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, levelShow: 'dot' } } }] }, 'x'), /show must be fill or position/);
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, face: { layers: [{ kind: 'level', show: 'dot' }] } } } }] }, 'x'), /show must be fill or position/);
+  }
   // Convert (user, 2026-12-04): only the number shown; per-value texts use the sim's value.
   assert.strictEqual(formatValue({ convert: 'f-c', suffix: '°C' }, 70), '21°C');
   assert.strictEqual(formatValue({ convert: 'f-c', decimals: 1 }, 50), '10.0');

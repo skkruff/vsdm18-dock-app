@@ -58,6 +58,9 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-04, unit + editor tests only: level bar Show position (a line at the value, on keys
+  and face level layers). Drawn as a polygon like the fill (VSD Craft ignores clip-path), so it
+  should look the same on the dock; not yet seen there.
 - 2026-12-04, unit + editor tests only: Convert for the shown value (°F / °C, inHg / hPa,
   lb / kg, US gal / litres), on keys and face value layers; "-0" no longer shown.
 - 2026-12-04, unit + editor tests only: save history (last 20 per profile in `history\`, beside

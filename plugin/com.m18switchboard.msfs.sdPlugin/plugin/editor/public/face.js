@@ -336,6 +336,7 @@ function levelFields(L, i, n, color, update) {
     if (!tall && wasTall && L.w === LEVEL_TALL.w && L.h === LEVEL_TALL.h) for (const k of ['x', 'y', 'w', 'h']) delete L[k];
     changed(); renderInspector();
   })),
+  el('label', { class: 'mini' }, 'show', select_([['fill', 'fill'], ['position', 'position']], L.show || 'fill', v => { if (v === 'position') L.show = v; else delete L.show; update(); })),
   n('min', 'empty at', { placeholder: 0 }), n('max', 'full at', { placeholder: 100 }),
   n('x', 'x'), n('y', 'y'), n('w', 'w'), n('h', 'h'), n('r', 'corner'),
   color('color', lookValue('on', '#b8f01c')), el('label', { class: 'mini' }, L.track ? 'outline' : 'outline (look)',

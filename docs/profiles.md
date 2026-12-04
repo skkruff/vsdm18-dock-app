@@ -88,6 +88,9 @@ fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the defaul
 - **levelBar** (rotary 2026-11-03, readout 2026-11-30; user): `true` draws a level bar in the state
   bar's place, filled by the value between **levelMin** and **levelMax** (empty / full). Without
   them, a rotary uses the `min` and `max` of its step actions, and anything else 0-100.
+  **levelShow** `"position"` (2026-12-04): a line where the value is instead of a fill (face level
+  layers: `"show": "position"`). The line is about 6 wide, drawn over the outline, in the bar's
+  colour (bands included), and stays a whole line at either end.
 - **hideValue**, **stateBar** (readout, rotary; user 2026-11-03): the automatic look without the
   number (`"hideValue": true`), and / or with a state bar coloured by `states` / `otherwise` like a
   switch's (`"stateBar": true`). A custom face ignores them (it has its own layers).

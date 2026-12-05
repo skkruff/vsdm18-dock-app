@@ -271,10 +271,24 @@ function faceDesigner(key, slot) {
       fields.push(n('x', 'x', { placeholder: 72 }), n('y', 'y', { placeholder: 56 }), n('w', 'w', { placeholder: 64 }), n('h', 'h', { placeholder: 7 }), n('r', 'corner', { placeholder: 3.5 }),
         color('color', lookValue('separator', lookValue('readout', '#4fc3f7'))), el('span', { class: 'muted' }, 'Positioned by its centre.'));
     } else if (L.kind === 'bar') {
-      fields.push(el('label', { class: 'mini' }, 'shows', select_([['', 'follows the key\'s state'], ['on', 'green'], ['armed', 'white (armed)'], ['off', 'red'], ['clear', 'clear (outline)']],
-        L.look || '', v => { if (v) L.look = v; else delete L.look; update(); })),
+      // Its state: the key's, a fixed look, or its own source's value (user, 2026-12-05), e.g. a
+      // generator key whose bar shows the GEN OFF light.
+      fields.push(el('label', { class: 'mini' }, 'shows', select_([['', 'follows the key\'s state'], ['own', 'its own source'], ['on', 'green'], ['armed', 'white (armed)'], ['off', 'red'], ['clear', 'clear (outline)']],
+        L.read ? 'own' : L.look || '', v => {
+          delete L.look;
+          if (v === 'own') { if (!L.read) { L.read = { var: '', unit: 'bool' }; L.states = { 0: 'off', 1: 'on' }; } }
+          else { delete L.read; delete L.states; delete L.otherwise; if (v) L.look = v; }
+          update(); renderInspector();
+        })),
       n('x', 'x'), n('y', 'y'), n('w', 'w'), n('h', 'h'), n('r', 'corner'),
         el('span', { class: 'muted' }, 'Empty fields use the bar measured from your icons.'));
+      if (L.read) {
+        fields.push(el('div', { class: 'layer-source' },
+          sourceEditor(L.read, r => { L.read = r || { var: '', unit: 'bool' }; if (r) delete r.hint; }),
+          el('div', { class: 'muted' }, 'Look per value of this source:'),
+          mapEditor(L.states = L.states || {}, (v, set) => select_(LOOK_NAMES, v || 'clear', x => { set(x); update(); }), { label: 'look', value: 'on' }),
+          field('Other values', select_(LOOK_NAMES, L.otherwise || 'clear', v => { if (v === 'clear') delete L.otherwise; else L.otherwise = v; update(); }), 'values not listed; clear while the value is not known')));
+      }
     } else if (L.kind === 'rect') {
       fields.push(n('x', 'x'), n('y', 'y'), n('w', 'w'), n('h', 'h'), n('r', 'corner'), color('color', '#1e2a3a'));
     } else if (L.kind === 'level') {
@@ -301,7 +315,7 @@ function faceDesigner(key, slot) {
     el('div', { class: 'layer-head' },
       el('input', { type: 'radio', name: 'faceLayer', checked: i === faceLayer ? true : null, title: 'Drag moves this layer', on: { change: () => { faceLayer = i; renderInspector(); } } }),
       el('strong', {}, LAYER_NAMES[L.kind] || L.kind),
-      el('span', { class: 'muted' }, L.kind === 'level' ? ` ${L.read ? L.read.input || L.read.var || '(choose a source)' : 'the key\'s value'}, ${L.min ?? 0}-${L.max ?? 100}` : L.kind === 'bar' ? (L.look ? ` always ${{ on: 'green', armed: 'white', off: 'red', clear: 'clear', none: 'no bar' }[L.look]}` : ' green / red / outline by state') : L.kind === 'sublabel' ? (L.read ? ` ${L.read.input || L.read.var || '(choose a source)'}` : ' per value / step') : L.kind === 'value' ? (L.read ? ` ${L.read.input || L.read.var || '(choose a source)'}` : ' the key\'s value') : ''),
+      el('span', { class: 'muted' }, L.kind === 'level' ? ` ${L.read ? L.read.input || L.read.var || '(choose a source)' : 'the key\'s value'}, ${L.min ?? 0}-${L.max ?? 100}` : L.kind === 'bar' ? (L.read ? ` ${L.read.input || L.read.var || '(choose a source)'}` : L.look ? ` always ${{ on: 'green', armed: 'white', off: 'red', clear: 'clear', none: 'no bar' }[L.look]}` : ' green / red / outline by state') : L.kind === 'sublabel' ? (L.read ? ` ${L.read.input || L.read.var || '(choose a source)'}` : ' per value / step') : L.kind === 'value' ? (L.read ? ` ${L.read.input || L.read.var || '(choose a source)'}` : ' the key\'s value') : ''),
       el('span', { class: 'spacer' }),
       el('button', { title: 'Draw earlier (behind)', on: { click: () => move(-1) } }, '↑'),
       el('button', { title: 'Draw later (in front)', on: { click: () => move(1) } }, '↓'),

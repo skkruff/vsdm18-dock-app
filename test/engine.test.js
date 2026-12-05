@@ -503,6 +503,22 @@ const text = uri => decodeURIComponent(uri);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, levelShow: 'dot' } } }] }, 'x'), /show must be fill or position/);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, face: { layers: [{ kind: 'level', show: 'dot' }] } } } }] }, 'x'), /show must be fill or position/);
   }
+  // State bar layer with its own source (user, 2026-12-05): look per value, otherwise, clear
+  // while unknown; the source is watched.
+  {
+    const { style } = require(path.join(pluginDir, 'plugin', 'render'));
+    const { keySources } = require(path.join(pluginDir, 'plugin', 'engine'));
+    const eS2 = new ProfileEngine({ redrawMs: 0, sim: new FakeSim({}), display: { image() {}, title() {}, alert() {} }, profiles: [], renderer: new Renderer(null) });
+    const GEN = { var: 'L:var_GeneratorOffIndicator_readonly', unit: 'number' };
+    const k = { type: 'switch', label: 'GEN', read: { var: 'L:var_GeneratorSwitch', unit: 'number' }, face: { layers: [{ kind: 'bar', read: GEN, states: { 1: 'off' }, otherwise: 'on' }] } };
+    const img = v => text(eS2.keyImage(k, 0, null, src => (src.var === GEN.var ? v : undefined)));
+    assert.match(img(1), new RegExp(`fill="${style.off}"`), 'red at 1');
+    assert.match(img(0), new RegExp(`fill="${style.on}"`), 'otherwise green');
+    assert.doesNotMatch(img(undefined), new RegExp(`fill="(${style.on}|${style.off})"`), 'clear while unknown');
+    assert.ok(keySources(k).some(s => s.var === GEN.var), 'its source is watched');
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, face: { layers: [{ kind: 'bar', read: GEN, states: { 1: 'blue' } }] } } } }] }, 'x'), /state bar look for 1 must be/);
+  }
   // Live value colour bands (user, 2026-12-04): the number as shown (after convert) decides.
   {
     const eB = new ProfileEngine({ redrawMs: 0, sim: new FakeSim({}), display: { image() {}, title() {}, alert() {} }, profiles: [], renderer: new Renderer(null) });

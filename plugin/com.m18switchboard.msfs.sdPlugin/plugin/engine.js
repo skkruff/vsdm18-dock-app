@@ -66,7 +66,7 @@ function keySources(key) {
   // Press by state: every case's condition sources.
   for (const s of key.pressWhen || []) for (const c of s.when || []) if (c.read) out.push(c.read);
   const faces = [key.face, ...Object.values(key.valueFaces || {}), ...Object.values(key.logicFaces || {})].filter(Boolean);
-  for (const f of faces) for (const L of f.layers || []) if ((L.kind === 'value' || L.kind === 'sublabel' || L.kind === 'level') && L.read) out.push(L.read);
+  for (const f of faces) for (const L of f.layers || []) if ((L.kind === 'value' || L.kind === 'sublabel' || L.kind === 'level' || L.kind === 'bar') && L.read) out.push(L.read);
   // Each source once (a readout's own source is often a state logic condition too).
   const seen = new Set();
   return out.filter(s => { const k = sourceKey(s); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -637,7 +637,14 @@ class ProfileEngine {
       const c = L.convert || (L.read ? undefined : key.convert);
       return n === undefined || Number.isNaN(n) || !c || !CONVERSIONS[c] ? n : CONVERSIONS[c](n);
     };
-    return tiles.face(face, { iconFor, valueFor, numberFor, shownNumberFor, state, sublabel: layerSublabel(sublabel, valueOf) });
+    // A state bar with its own source (user, 2026-12-05): its look per value of that source, else
+    // otherwise; clear while the value is not known.
+    const barState = L => {
+      const v = valueOf(L.read);
+      if (v === undefined || v === null || v === '') return 'clear';
+      return lookup(L.states, normalise(v)) || L.otherwise || 'clear';
+    };
+    return tiles.face(face, { iconFor, valueFor, numberFor, shownNumberFor, barState, state, sublabel: layerSublabel(sublabel, valueOf) });
   }
 
   // State logic: faces and sublabels per step (logicFaces: { index | 'otherwise': face }).

@@ -123,7 +123,9 @@ fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the defaul
     that source's value instead, e.g. GPS / VLOC from `GPS DRIVES NAV1`.
   - `{ "kind": "bar", "x", "y", "w", "h", "r", "look" }`: green / red / outline by state, or
     always `look` (`on` green, `armed` white, `off` red, `clear` outline); missing fields use
-    the standard bar (x 21.4, y 93.4, w 101.3, h 34.9, corner 9.5).
+    the standard bar (x 21.4, y 93.4, w 101.3, h 34.9, corner 9.5). With `read` (2026-12-05) it
+    follows its own source instead: `states` (value -> `on` / `armed` / `off` / `clear` / `none`)
+    and `otherwise` for other values (default `clear`); clear while the value is not known.
   - `{ "kind": "separator", "x", "y", "w", "h", "r", "color" }`: the separator line, centred on
     x, y (defaults 72, 56, 64 x 7, corner 3.5, readout colour).
   - `{ "kind": "rect", "x", "y", "w", "h", "r", "color" }`: a filled box.

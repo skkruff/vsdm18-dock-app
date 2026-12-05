@@ -147,6 +147,11 @@ function validate(profile, file) {
         for (const L of face.layers) {
           if (!['icon', 'text', 'value', 'sublabel', 'separator', 'bar', 'rect', 'level', 'border'].includes(L.kind)) errors.push(`${where}: ${name}: unknown layer ${L.kind}`);
           if (L.kind === 'bar' && L.look !== undefined && !LOOKS.includes(L.look)) errors.push(`${where}: ${name}: bar look must be on, armed, off, clear or none`);
+          if (L.kind === 'bar' && L.read !== undefined) {
+            errors.push(...sourceProblems(L.read).map(m => `${where}: ${name}: state bar source ${m}`));
+            for (const [v, look] of Object.entries(L.states || {})) if (!LOOKS.includes(look)) errors.push(`${where}: ${name}: state bar look for ${v} must be on, armed, off, clear or none`);
+            if (L.otherwise !== undefined && !LOOKS.includes(L.otherwise)) errors.push(`${where}: ${name}: state bar Other values must be on, armed, off, clear or none`);
+          }
           if (L.kind === 'level') errors.push(...levelProblems(L).map(m => `${where}: ${name}: level bar ${m}`));
           if (L.kind === 'value' && L.bands !== undefined) errors.push(...bandProblems(L.bands).map(m => `${where}: ${name}: live value ${m}`));
           if ((L.kind === 'value' || L.kind === 'sublabel' || L.kind === 'level') && L.read) errors.push(...sourceProblems(L.read).map(m => `${where}: ${name}: ${L.kind} layer source ${m}`));

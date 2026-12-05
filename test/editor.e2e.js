@@ -540,6 +540,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.fill(`${fld('preview', 'Preview')} input`, '70');
     await page.waitForFunction(() => /aria-label="21"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)));
     assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].convert), 'f-c');
+    // State bar layer with its own source (user, 2026-12-05).
+    await page.click('#inspector button:has-text("Custom face")');
+    await page.click('#inspector button:has-text("+ State bar")');
+    await page.selectOption('#inspector .layer.active label:has-text("shows") select', 'own');
+    await page.selectOption('#inspector .layer.active .layer-source .field:has(> span:text-is("Source")) select', 'var');
+    await page.fill('#inspector .layer.active .layer-source input[placeholder^="e.g. NAV"]', 'GENERAL ENG MASTER ALTERNATOR:1');
+    await page.keyboard.press('Tab');
+    const barL = await page.evaluate(() => S.profile.pages[S.page].keys[14].face.layers.find(l => l.kind === 'bar' && l.read));
+    assert.deepStrictEqual([barL.read.var, barL.states], ['GENERAL ENG MASTER ALTERNATOR:1', { 0: 'off', 1: 'on' }]);
+    await page.selectOption('#inspector .layer.active label:has-text("shows") select', '');
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].face.layers.some(l => l.kind === 'bar' && (l.read || l.states))), false, 'back to the key\'s state');
+    await page.evaluate(() => { delete S.profile.pages[S.page].keys[14].face; changed(); renderInspector(); });
     // Live value colour bands (user, 2026-12-04): red above 25 (°C, as shown).
     await page.click('#inspector button:has-text("Custom face")');
     await page.check('#inspector .layer:has(strong:text-is("Live value")) .layer-head input[type=radio]');

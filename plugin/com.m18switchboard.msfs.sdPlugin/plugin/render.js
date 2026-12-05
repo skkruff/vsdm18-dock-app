@@ -475,6 +475,7 @@ const tiles = {
   //   { kind: 'sublabel', x, y, size, color, w }                  the key's sublabel for its value
   //   { kind: 'bar', x, y, w, h, r, look }                         red / green / outline by state,
   //                                                                or always look (on|armed|off|clear)
+  //   { kind: 'bar', read, states: { value: look }, otherwise }     or by its own source's value
   //   { kind: 'separator', x, y, w, h, r, color }                 a rounded line, centred on (x, y)
   //   { kind: 'rect', x, y, w, h, r, color }
   //   { kind: 'level', x, y, w, h, r, dir, min, max, color, track, bands, show, read? }
@@ -504,7 +505,9 @@ const tiles = {
       } else if (L.kind === 'bar') {
         // look: a fixed bar (on / armed / off / clear) instead of following the key's state, e.g.
         // a different bar on each per-value face of a readout (user, 2026-10-30).
-        body += bar(BAR_LOOKS.includes(L.look) ? L.look : ctx.state, { x, y, w, h, r: num(L.r, style.bar.r) });
+        // read: its own source, its look per value (user, 2026-12-05).
+        const look = L.read && ctx.barState ? ctx.barState(L) : BAR_LOOKS.includes(L.look) ? L.look : ctx.state;
+        body += bar(look, { x, y, w, h, r: num(L.r, style.bar.r) });
       } else if (L.kind === 'separator') {
         body += separatorRect({ x: num(L.x, SEPARATOR.x), y: num(L.y, 56), w: num(L.w, SEPARATOR.w), h: num(L.h, SEPARATOR.h), r: num(L.r, SEPARATOR.r), color: L.color });
       } else if (L.kind === 'rect') {

@@ -56,7 +56,8 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     information and press sections are hidden.
   - **State logic** (readouts; replaces Switch (armable)): steps checked top to bottom, the first
     with any of its conditions met decides the look (green, white, red, clear) and sublabel, else
-    "otherwise". Any number of steps; "+ or" adds a condition with its own source and value;
+    "otherwise". Any number of steps; "+ or" adds a condition with its own source and value (any
+    one is enough); "+ and" inside a condition adds one that must hold as well (also in By state);
     ↑ ↓ reorder. Faces and Preview are per step. Keys saved as Switch (armable) open as a readout
     with two steps.
   - **Positions / Per value** table: one row per sim value with its **status bar** (green, white,

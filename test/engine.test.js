@@ -503,6 +503,34 @@ const text = uri => decodeURIComponent(uri);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, levelShow: 'dot' } } }] }, 'x'), /show must be fill or position/);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, face: { layers: [{ kind: 'level', show: 'dot' }] } } } }] }, 'x'), /show must be fill or position/);
   }
+  // "+ and" conditions (user, 2026-12-05): NAV only when NAV1 LOCK is 1 and GPS DRIVES NAV1 is 0;
+  // the "and" parts are watched; press by state uses the same rule.
+  {
+    const { keySources } = require(path.join(pluginDir, 'plugin', 'engine'));
+    const eA2 = new ProfileEngine({ redrawMs: 0, sim: new FakeSim({}), display: { image() {}, title() {}, alert() {} }, profiles: [], renderer: new Renderer(null) });
+    const LOCK = { var: 'AUTOPILOT NAV1 LOCK', unit: 'bool' }, GPS = { var: 'GPS DRIVES NAV1', unit: 'bool' };
+    const k = { type: 'readout', logic: { steps: [{ when: [{ read: LOCK, and: [{ read: GPS, is: 0 }] }], look: 'on', sublabel: 'NAV' }], otherwise: { look: 'clear', sublabel: 'ROL' } } };
+    const sub = (lock, gps) => (text(eA2.keyImage(k, undefined, null, s => (s.var === LOCK.var ? lock : s.var === GPS.var ? gps : undefined))).match(/aria-label="(NAV|ROL)"/) || [])[1];
+    assert.strictEqual(sub(1, 0), 'NAV', 'both hold');
+    assert.strictEqual(sub(1, 1), 'ROL', 'and part not met');
+    assert.strictEqual(sub(0, 0), 'ROL', 'main part not met');
+    assert.strictEqual(sub(1, undefined), 'ROL', 'and part unknown: not met');
+    assert.ok(keySources(k).some(s => s.var === GPS.var), 'the and part is watched');
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { ...k, logic: { steps: [{ when: [{ read: LOCK, and: [{}] }] }] } } } }] }, 'x'), /condition and 1 is missing|and 1 needs/);
+    // Press by state with "and".
+    const simA = new FakeSim({});
+    const prof = { id: 'a', fallback: true, pages: [{ name: 'P', keys: { 0: { type: 'button', label: 'X', pressWhen: [{ when: [{ read: LOCK, and: [{ read: GPS, is: 0 }] }], press: { event: 'VLOC' } }], press: { event: 'OTHER' } } } }] };
+    const eP2 = new ProfileEngine({ redrawMs: 0, sim: simA, display: { image() {}, title() {}, alert() {} }, profiles: [prof], renderer: new Renderer(null), announceMs: 1, announceAircraftMs: 1 });
+    eP2.start(); simA.emit('connected'); simA.emit('aircraft', { title: 'X', atcModel: '', path: 'x' });
+    await tick(); await tick();
+    simA.simvar('AUTOPILOT NAV1 LOCK', 1); simA.simvar('GPS DRIVES NAV1', 1);
+    eP2.keyDown(0); eP2.keyUp(0);
+    assert.strictEqual(simA.sent.pop().event, 'OTHER');
+    simA.simvar('GPS DRIVES NAV1', 0);
+    eP2.keyDown(0); eP2.keyUp(0);
+    assert.strictEqual(simA.sent.pop().event, 'VLOC', 'press by state: both hold');
+  }
   // State bar layer with its own source (user, 2026-12-05): look per value, otherwise, clear
   // while unknown; the source is watched.
   {

@@ -22,13 +22,23 @@ function sourceProblems(src) {
   return ['needs an input event, simvar or stopwatch'];
 }
 
+// A condition: { read, is, and: [{ read, is }] } (and: all must hold too, user 2026-12-05).
+function conditionProblems(c) {
+  const out = sourceProblems(c && c.read);
+  if (c && c.and !== undefined) {
+    if (!Array.isArray(c.and)) out.push('"and" must be a list');
+    else c.and.forEach((a, j) => out.push(...sourceProblems(a && a.read).map(m => `and ${j + 1} ${m}`)));
+  }
+  return out;
+}
+
 // Readout state logic: { steps: [{ when: [{ read, is }], look, sublabel }], otherwise: { look, sublabel } }.
 function logicProblems(logic) {
   const out = [];
   if (!Array.isArray(logic.steps)) return ['needs a list of steps'];
   logic.steps.forEach((s, i) => {
     if (!Array.isArray(s.when) || !s.when.length) out.push(`step ${i + 1} needs at least one condition`);
-    for (const c of s.when || []) out.push(...sourceProblems(c.read).map(m => `step ${i + 1}: condition ${m}`));
+    for (const c of s.when || []) out.push(...conditionProblems(c).map(m => `step ${i + 1}: condition ${m}`));
     if (s.look !== undefined && !LOOKS.includes(s.look)) out.push(`step ${i + 1}: look must be on, armed, off, clear or none`);
   });
   if (logic.otherwise && logic.otherwise.look !== undefined && !LOOKS.includes(logic.otherwise.look)) out.push('otherwise: look must be on, armed, off, clear or none');
@@ -168,7 +178,7 @@ function validate(profile, file) {
         else key.pressWhen.forEach((c, i) => {
           const at = `${where}: press by state, case ${i + 1}`;
           if (!c || !Array.isArray(c.when) || !c.when.length) errors.push(`${at} needs at least one condition`);
-          for (const w of (c && c.when) || []) errors.push(...sourceProblems(w && w.read).map(m => `${at}: condition ${m}`));
+          for (const w of (c && c.when) || []) errors.push(...conditionProblems(w).map(m => `${at}: condition ${m}`));
           // No press: nothing happens in that state.
           if (c && c.press !== undefined && c.press !== null) errors.push(...pressProblems(c.press, key).map(m => `${at}: ${m}`));
         });

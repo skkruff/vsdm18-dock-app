@@ -48,7 +48,8 @@ const HELP = {
     + 'off). A press is optional (swap, keypad, sync). It saves once it reads something.',
   logic: 'Steps checked from the top: the first step with any of its conditions met decides the look and sublabel; '
     + 'if none is met, "otherwise". E.g. APR: step 1 green LOC when APPROACH CAPTURED is 1, step 2 white ARM when '
-    + 'APPROACH HOLD is 1, otherwise clear. A step can have several conditions ("or"), each with its own source.',
+    + 'APPROACH HOLD is 1, otherwise clear. A step can have several conditions ("+ or": any one is enough), each with its own source; "+ and" '
+    + 'adds a condition that must hold as well, e.g. NAV when NAV1 LOCK is 1 and GPS DRIVES NAV1 is 0.',
   positions: 'One row per sim value: the status bar (green, white, red, clear, or — for none, when the sublabel takes the bar\'s place as the status; "as Other values" follows the Other values setting), sublabel, the text shown instead of the number, or an icon that '
     + 'replaces the whole key. Leave a cell empty for the default. "Fill from SDK" uses the values the SDK lists '
     + 'for a simvar; "Learn positions" records the values while you move the control in the cockpit.',
@@ -66,7 +67,8 @@ const HELP = {
     + 'Sizes give the same letter height in every font. Unlit segments draws the segments that are off, dim, behind the text.',
   pressWhen: 'Cases checked from the top: the first with any of its conditions met decides what the press does; if none is met, '
     + '"Otherwise". E.g. UP: in VS mode raise the vertical speed, otherwise raise the pitch. The case is chosen when the key goes down, '
-    + 'so a key that changes its own state (HDG on, then off) finishes the press it started. A case left at Nothing does nothing in that state.',
+    + 'so a key that changes its own state (HDG on, then off) finishes the press it started. A case left at Nothing does nothing in that state. '
+    + 'Conditions work as in state logic: "+ or" (any one), "+ and" (all of them).',
   tapHold: 'With a hold action, a tap acts when you let go (before the hold time) and a hold acts at the hold time '
     + '(400 ms unless you change it), so the two never both happen. Without one, a press acts at once.',
   actsOn: 'What the press changes. An input event is a cockpit control (switch, button, knob): the usual choice. '

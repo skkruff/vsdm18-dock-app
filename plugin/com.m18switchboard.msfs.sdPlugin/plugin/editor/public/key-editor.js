@@ -192,15 +192,26 @@ function logicEditor(key) {
   box.append(el('div', { class: 'step' }, el('div', { class: 'step-head' }, el('span', { class: 'step-n' }, '…'), 'otherwise, show', lookSel(L.otherwise, 'clear'), sub(L.otherwise))));
   return box;
 }
-// Conditions { read, is } of a state logic step or a press-by-state case: any one met is enough.
+// A condition's source and value.
+function conditionFields(c) {
+  return [sourceEditor(c.read, r => { c.read = r || { var: '', unit: 'bool' }; if (r) delete r.hint; }, { unit: 'bool' }),
+    field('is', input(c.is ?? 1, v => { if (v === '' || v === '1') delete c.is; else c.is = isNaN(Number(v)) ? v : Number(v); changed(); }, { class: 'narrow' }))];
+}
+
+// Conditions { read, is, and } of a state logic step or a press-by-state case: any one met is
+// enough ("or"); a condition with "and" parts is met only when they all hold too.
 function conditionsEditor(when) {
   const conds = el('div', { class: 'or-sources' });
   when.forEach((c, j) => {
     conds.append(el('div', { class: 'or-source' },
       el('div', { class: 'step-head' }, el('span', { class: 'or-word' }, j ? 'or' : 'when'),
         when.length > 1 ? el('button', { title: 'Remove this condition', on: { click: () => { when.splice(j, 1); changed(); renderInspector(); } } }, '✕') : null),
-      sourceEditor(c.read, r => { c.read = r || { var: '', unit: 'bool' }; if (r) delete r.hint; }, { unit: 'bool' }),
-      field('is', input(c.is ?? 1, v => { if (v === '' || v === '1') delete c.is; else c.is = isNaN(Number(v)) ? v : Number(v); changed(); }, { class: 'narrow' }))));
+      ...conditionFields(c),
+      ...(c.and || []).map((a, k) => el('div', { class: 'and-source' },
+        el('div', { class: 'step-head' }, el('span', { class: 'or-word' }, 'and'),
+          el('button', { title: 'Remove this condition', on: { click: () => { c.and.splice(k, 1); if (!c.and.length) delete c.and; changed(); renderInspector(); } } }, '✕')),
+        ...conditionFields(a))),
+      el('button', { class: 'add-and', title: 'Another condition that must hold as well', on: { click: () => { (c.and = c.and || []).push({ read: { var: '', unit: 'bool' } }); changed(); renderInspector(); } } }, '+ and')));
   });
   conds.append(el('button', { class: 'add-or', on: { click: () => { when.push({ read: { var: '', unit: 'bool' } }); changed(); renderInspector(); } } }, '+ or'));
   return conds;

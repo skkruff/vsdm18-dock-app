@@ -348,6 +348,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.click(`${step(0)} >> button.add-or`);
     await page.selectOption(`${step(0)} >> .or-source >> nth=1 >> .field:has(> span:text-is("Source")) select`, 'var');
     await page.fill(`${step(0)} >> .or-source >> nth=1 >> input[placeholder^="e.g. NAV"]`, 'AUTOPILOT APPROACH CAPTURED');
+    // "+ and" (user, 2026-12-05): a condition that must hold as well, inside the first one.
+    await page.click(`${step(0)} >> .or-source >> nth=0 >> button.add-and`);
+    await page.selectOption(`${step(0)} >> .and-source >> .field:has(> span:text-is("Source")) select`, 'var');
+    await page.fill(`${step(0)} >> .and-source >> input[placeholder^="e.g. NAV"]`, 'GPS DRIVES NAV1');
+    await page.fill(`${step(0)} >> .and-source >> .field:has(> span:text-is("is")) input`, '0');
+    await page.keyboard.press('Tab');
+    assert.deepStrictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[8].logic.steps[0].when[0].and), [{ read: { var: 'GPS DRIVES NAV1', unit: 'bool' }, is: 0 }]);
+    await page.click(`${step(0)} >> .and-source >> button[title="Remove this condition"]`);
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[8].logic.steps[0].when[0].and), undefined, 'removed');
     await page.click('#inspector .ladder > button:has-text("+ step")');
     await page.selectOption(`${step(1)} >> .field:has(> span:text-is("Source")) select`, 'var');
     await page.fill(`${step(1)} >> input[placeholder^="e.g. NAV"]`, 'AUTOPILOT APPROACH ARM');

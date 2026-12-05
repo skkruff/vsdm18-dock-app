@@ -58,6 +58,8 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-05, unit + editor tests only: "+ and" conditions in state logic and press by state.
+- 2026-12-05, user: save history and Undo / Redo work in the editor on their PC.
 - 2026-12-05, user (sim + dock): Black Square Caravan (passenger + cargo pod) profile complete
   and working, 6 pages (Primary, Ice & Int. Lights, Radio Stack, Autopilot with KAP140 segment
   annunciators, Climate Controls, Auxiliary). Uses L: var writes, K events with two values, press

@@ -61,15 +61,21 @@ function keySources(key) {
   // input's value, not from what the key shows (user report 2026-11-03: a button showing one
   // value stepping the XCub's AUTOPILOT_VS_SELECTOR jumped by a fixed amount).
   for (const a of acts) if (a.input && (a.step !== undefined || a.cycle) && !(key.read && key.read.input === a.input)) out.push({ input: a.input });
-  // Readout state logic: every condition's source.
-  for (const s of (key.logic && key.logic.steps) || []) for (const c of s.when || []) if (c.read) out.push(c.read);
-  // Press by state: every case's condition sources.
-  for (const s of key.pressWhen || []) for (const c of s.when || []) if (c.read) out.push(c.read);
+  // Readout state logic and press by state: every condition's source, "and" parts included.
+  for (const s of [...((key.logic && key.logic.steps) || []), ...(key.pressWhen || [])]) {
+    for (const c of s.when || []) for (const p of [c, ...(c.and || [])]) if (p.read) out.push(p.read);
+  }
   const faces = [key.face, ...Object.values(key.valueFaces || {}), ...Object.values(key.logicFaces || {})].filter(Boolean);
   for (const f of faces) for (const L of f.layers || []) if ((L.kind === 'value' || L.kind === 'sublabel' || L.kind === 'level' || L.kind === 'bar') && L.read) out.push(L.read);
   // Each source once (a readout's own source is often a state logic condition too).
   const seen = new Set();
   return out.filter(s => { const k = sourceKey(s); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+// A condition { read, is, and } (and: more { read, is } that must all hold too, user 2026-12-05).
+// Its "and" parts count only when known.
+function andHolds(c, valueOf) {
+  return (c.and || []).every(a => { const v = a.read ? valueOf(a.read) : undefined; return v !== undefined && same(v, a.is ?? 1); });
 }
 
 // Readout state logic (generalised from the armable ladder, user 2026-11-01): steps checked top to
@@ -91,7 +97,7 @@ function logicStep(logic, valueOf, preview) {
       const v = valueOf(c.read);
       if (v === undefined) continue;
       known = true;
-      if (same(v, c.is ?? 1)) return i;
+      if (same(v, c.is ?? 1) && andHolds(c, valueOf)) return i;
     }
   }
   return known ? 'otherwise' : undefined;
@@ -150,7 +156,7 @@ function choosePress(key, valueOf) {
   for (const c of key.pressWhen || []) {
     for (const w of c.when || []) {
       const v = w.read ? valueOf(w.read) : undefined;
-      if (v !== undefined && same(v, w.is ?? 1)) return c.press;
+      if (v !== undefined && same(v, w.is ?? 1) && andHolds(w, valueOf)) return c.press;
     }
   }
   return key.press;

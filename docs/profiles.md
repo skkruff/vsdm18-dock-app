@@ -57,7 +57,9 @@ fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the defaul
 - **logic** (readout; key editor redesign 2026-11-01, replaces the old `armable` type): steps
   checked in order; the first with any condition met decides the look and sublabel, else
   `otherwise`. Any number of steps. A condition is `{ "read": <source>, "is": 1 }` (`is` defaults
-  to 1). Unknown values do not count. `logicFaces` holds a face per step, keyed `"0"`, `"1"`, ...
+  to 1). A condition can add `"and": [{ "read", "is" }, ...]` (2026-12-05): it is met only when
+  those hold too, so `"when": [A + and B, C]` reads "(A and B) or C". The same conditions work in
+  `pressWhen`. Unknown values do not count. `logicFaces` holds a face per step, keyed `"0"`, `"1"`, ...
   and `"otherwise"`. Library icons have no armed version: armed draws the icon's clear version
   with its bar filled in the armed colour.
   ```json

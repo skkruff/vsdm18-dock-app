@@ -38,10 +38,16 @@ function isVfrKey(key, spec) {
   if (!key || key.type !== 'keypad' || !spec.vfr) return false;
   return key.role === 'vfr' || (key.role === 'digit' && String(key.digit) === '9' && key.vfr !== false);
 }
+// The built-in layout: the user's own, settled 2026-12-05 (their keypad.json), laid out like a
+// phone keypad: 1 2 3 | typed | ENT / 4 5 6 | title | CANCEL / 7 8 9 | 0 | DEL. The title key
+// shows the keypad's title over what the value is now.
+const digit = d => ({ type: 'keypad', role: 'digit', digit: d });
 const DEFAULT_LAYOUT = {
-  0: { type: 'keypad', role: 'cancel' }, 1: { type: 'keypad', role: 'title' }, 2: { type: 'keypad', role: 'typed' },
-  3: { type: 'keypad', role: 'del' }, 4: { type: 'keypad', role: 'ent' },
-  ...Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((d, i) => [5 + i, { type: 'keypad', role: 'digit', digit: d }])),
+  0: digit('1'), 1: digit('2'), 2: digit('3'), 3: { type: 'keypad', role: 'typed' }, 4: { type: 'keypad', role: 'ent' },
+  5: digit('4'), 6: digit('5'), 7: digit('6'),
+  8: { type: 'keypad', role: 'title', face: { layers: [{ kind: 'value', x: 72, y: 50, size: 34 }, { kind: 'sublabel', x: 72, y: 100, size: 27 }] } },
+  9: { type: 'keypad', role: 'cancel' },
+  10: digit('7'), 11: digit('8'), 12: digit('9'), 13: digit('0'), 14: { type: 'keypad', role: 'del' },
 };
 
 // Problems with a layout, for the editor (a layout with problems still works as far as it can).

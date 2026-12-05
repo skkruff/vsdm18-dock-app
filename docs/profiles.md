@@ -230,5 +230,6 @@ used. Edited in the editor's "Keypad (all keypads)" tab. `{ "keys": { slot: key 
 digits), `cancel`, `vfr` (sets the keypad's VFR code), `title` (title, value now below), `now`,
 `typed` (a `digit` "9" key is VFR on keypads with a VFR code unless it has `"vfr": false`); plus `label`, `sublabel`,
 `icon`, `face` like any key (a face's value layers show the role's text). `decor` keys may sit
-in it too. Built-in: CANCEL, title, typed, DEL, ENT on the top row; 1-5 and 6-0 below. Keys that
+in it too. Built-in (the user's layout, 2026-12-05): 1 2 3, typed, ENT / 4 5 6, title, CANCEL /
+7 8 9, 0, DEL. `"locked": false` while its editing is unlocked in the editor (locked when missing). Keys that
 do nothing at the moment are dimmed. The round buttons always close the keypad.

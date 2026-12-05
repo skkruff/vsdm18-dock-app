@@ -58,6 +58,8 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-05, unit + editor tests: the user's keypad layout (their keypad.json) is the built-in
+  one: 1 2 3 typed ENT / 4 5 6 title CANCEL / 7 8 9 0 DEL.
 - 2026-12-05, code review of everything since the 2026-11-17 review (sim layer, engine,
   renderer, validation, store, editor server and pages), with tests for each fix; all unit and
   editor tests also pass on Node 20.8.1. Fixed: (1) a negative sim event value (a learned -1, a

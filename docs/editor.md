@@ -125,7 +125,10 @@ never touches this folder: shipped profiles are copied in only when you don't ha
   CLR, CANCEL, VFR, title, value now, digits typed) and the usual label, sublabel, icon and face.
   On a transponder keypad the 9 key is VFR (sets the VFR code, 1200 unless the keypad key says
   e.g. 7000); untick "VFR on transponders" on the 9 to keep it a plain 9.
-  Save stores it for all profiles (`keypad.json`); "Reset to built-in" goes back. Missing digits
+  Save stores it for all profiles (`keypad.json`); "Reset to built-in" goes back. The layout is **locked** until you click **Unlock** above the keys (2026-12-05;
+  **Lock** puts it away again, saved in `keypad.json`): while locked, its keys cannot be edited,
+  moved, pasted over or deleted. Each keypad's preset, title and send pathway stay on the key that
+  opens it. Missing digits
   or ENT are listed as warnings.
   - **Press a keyboard shortcut**: type it ("Ctrl+Shift+L") or click **Record** and press it;
     "While held" keeps the keys down while the dock key is held; "Focus MSFS" (on by

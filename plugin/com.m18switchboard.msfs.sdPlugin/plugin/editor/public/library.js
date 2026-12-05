@@ -23,6 +23,7 @@ const fitsHere = key => (S.page === KP ? key.type === 'keypad' || key.type === '
 // itemId: the library item the keys come from, kept on each key (fromLibrary) so saving it to the
 // library again can update the original (user, 2026-12-05).
 function placeGroup(group, anchor, renameFrom, renameTo, itemId) {
+  if (layoutLocked()) return;
   const [r0, c0] = rc(anchor);
   let placed = 0;
   let unfit = 0;
@@ -74,6 +75,7 @@ function paste() {
 }
 
 function deleteSel() {
+  if (layoutLocked()) return;
   for (const s of S.selected) delete keys()[s];
   changed();
   renderInspector();

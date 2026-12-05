@@ -147,6 +147,11 @@ function renderInspector() {
     box.append(el('h3', {}, 'No key selected'), el('p', { class: 'muted' }, 'Click a key on the dock picture to edit it.'));
     return;
   }
+  if (S.page === KP && S.keypad && S.keypad.locked) {
+    box.append(el('h3', {}, sel.length > 1 ? `${sel.length} keys selected` : `Keypad key ${sel[0]}`),
+      el('p', { class: 'muted' }, 'The keypad layout is locked. Each keypad\'s preset, title and send pathway are set on the key that opens it (Function, Open a keypad).'));
+    return;
+  }
   if (sel.length > 1) {
     const g = selectionGroup() || [];
     const sources = sourcesIn(g);

@@ -24,6 +24,12 @@ const S = {
   kpDirty: false,
 };
 const KP = 'kp'; // S.page while the keypad layout is being edited
+// The keypad layout's editing is locked (user, 2026-12-05): true, with a note, while on its tab.
+function layoutLocked() {
+  if (S.page !== KP || !S.keypad || !S.keypad.locked) return false;
+  status('The keypad layout is locked: Unlock it above the keys first', 'bad');
+  return true;
+}
 
 // ---------- helpers ----------
 

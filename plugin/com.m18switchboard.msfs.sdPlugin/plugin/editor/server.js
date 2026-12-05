@@ -304,11 +304,20 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
     ['GET', /^\/api\/keypad$/, () => {
       const saved = store.readKeypad();
       const keys = saved.keys && Object.keys(saved.keys).length ? saved.keys : DEFAULT_LAYOUT;
-      return { keys, builtIn: keys === DEFAULT_LAYOUT, problems: layoutProblems(keys), presets: PRESETS };
+      // Locked unless unlocked (user, 2026-12-05: the layout is settled; editing it is put away).
+      return { keys, builtIn: keys === DEFAULT_LAYOUT, locked: saved.locked !== false, problems: layoutProblems(keys), presets: PRESETS };
     }],
+    // { keys } saves the layout, { reset } goes back to the built-in one, { locked } locks or
+    // unlocks editing (the lock is kept with the layout).
     ['PUT', /^\/api\/keypad$/, async (m, req) => {
-      const { keys, reset } = await readBody(req);
-      if (reset) store.writeKeypad(null); else store.writeKeypad({ keys });
+      const { keys, reset, locked } = await readBody(req);
+      const saved = store.readKeypad();
+      if (locked !== undefined && keys === undefined && !reset) {
+        store.writeKeypad({ ...saved, locked: !!locked });
+        return { ok: true, locked: !!locked, problems: [] };
+      }
+      if (saved.locked !== false) throw new Error('the keypad layout is locked: unlock it first');
+      if (reset) store.writeKeypad({ locked: false }); else store.writeKeypad({ keys, locked: false });
       engine.setKeypadLayout(reset ? null : keys);
       return { ok: true, problems: reset ? [] : layoutProblems(keys) };
     }],

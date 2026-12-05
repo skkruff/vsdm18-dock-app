@@ -744,6 +744,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // The keypad layout (user, 2026-10-30): one for every keypad, edited like a page.
     await page.click('.tab.tab-keypad');
     await page.waitForSelector('#keypadNote:has-text("used by every keypad")');
+    // Locked until unlocked (user, 2026-12-05): no editing, no deleting.
+    await page.click(slot(0));
+    await page.waitForSelector('#inspector p:has-text("The keypad layout is locked")');
+    await page.keyboard.press('Delete');
+    await page.waitForSelector('.status.bad:has-text("keypad layout is locked")');
+    assert.ok(await page.isVisible('.slot[data-slot="0"] img'), 'not deleted');
+    await page.click('#keypadNote button:has-text("Unlock")');
+    await page.waitForSelector('#keypadNote button:has-text("Reset to built-in")');
     await page.click(slot(0));
     assert.strictEqual(await page.inputValue('#inspector .field:has(> span:text-is("Role")) select'), 'cancel');
     await page.selectOption('#inspector .field:has(> span:text-is("Role")) select', 'clr');
@@ -764,7 +772,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     page.prompts = [];
     await page.click('#keypadNote button:has-text("Reset to built-in")');
     await page.waitForFunction(() => /aria-label="CANCEL"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="0"] img').src)));
-    assert.ok(!fs.existsSync(path.join(path.dirname(h.dir), 'keypad.json')), 'built-in again');
+    const kpPath = path.join(path.dirname(h.dir), 'keypad.json');
+    assert.strictEqual(JSON.parse(fs.readFileSync(kpPath, 'utf8')).keys, undefined, 'built-in again');
+    await page.click('#keypadNote button:has-text("Lock")');
+    await page.waitForSelector('#keypadNote:has-text("locked")');
+    assert.strictEqual(JSON.parse(fs.readFileSync(kpPath, 'utf8')).locked, true, 'the lock is saved');
+    await page.click(slot(0));
+    await page.waitForSelector('#inspector p:has-text("The keypad layout is locked")');
     await page.click('.tab:nth-child(2)');
 
     // Save rules per type (user schema): a switch with nothing to do when pressed is refused,

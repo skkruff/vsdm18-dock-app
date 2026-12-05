@@ -58,6 +58,8 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-05, editor tests only: keypad layout locked (Unlock / Lock in the Keypad tab, kept in
+  keypad.json; the server refuses layout changes while locked).
 - 2026-12-05, unit + editor tests only: library items updated in place (Update "‹item›" when
   saving keys inserted from it; shipped items keep the user's keys across updates). All small
   dialogs now fit their contents (they stretched to full height).

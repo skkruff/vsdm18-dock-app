@@ -96,7 +96,20 @@ function renderTabs() {
   note.hidden = S.page !== KP;
   if (S.page === KP) {
     note.innerHTML = '';
-    note.append(el('span', {}, `The keypad layout used by every keypad${S.keypad.builtIn ? ' (the built-in one)' : ''}. Give each key a role in the inspector; style it like any key. Save stores it for all profiles. `),
+    const lockBtn = el('button', { title: S.keypad.locked ? 'Allow changes to the layout' : 'Put layout editing away again', on: { click: async () => {
+      if (!S.keypad.locked && S.kpDirty) return status('Save or undo the keypad changes first', 'bad');
+      try {
+        await api('PUT', '/api/keypad', { locked: !S.keypad.locked });
+        S.keypad.locked = !S.keypad.locked;
+        S.selected.clear();
+        renderAll();
+        status(S.keypad.locked ? 'Keypad layout locked' : 'Keypad layout unlocked', 'good');
+      } catch (e) { status(e.message, 'bad'); }
+    } } }, S.keypad.locked ? 'Unlock' : 'Lock');
+    if (S.keypad.locked) {
+      note.append(el('span', {}, `The keypad layout used by every keypad${S.keypad.builtIn ? ' (the built-in one)' : ''}: locked. `), lockBtn);
+    } else note.append(el('span', {}, `The keypad layout used by every keypad${S.keypad.builtIn ? ' (the built-in one)' : ''}. Give each key a role in the inspector; style it like any key. Save stores it for all profiles. `),
+      lockBtn,
       el('button', { on: { click: async () => {
         if (!confirm('Go back to the built-in keypad layout?')) return;
         await api('PUT', '/api/keypad', { reset: true });
@@ -112,7 +125,7 @@ function renderTabs() {
 
 async function loadKeypad() {
   const r = await api('GET', '/api/keypad');
-  S.keypad = { name: 'Keypad', keys: clone(r.keys), builtIn: r.builtIn, problems: r.problems, presets: r.presets };
+  S.keypad = { name: 'Keypad', keys: clone(r.keys), builtIn: r.builtIn, locked: r.locked, problems: r.problems, presets: r.presets };
   S.savedKeypad = clone(r.keys);
 }
 
@@ -209,6 +222,7 @@ function showImages(images) {
           clearDropMarks();
           S.draggingItem = null;
           const libId = e.dataTransfer.getData('application/x-library');
+          if (layoutLocked()) return;
           if (libId) { const item = S.library.find(i => i.id === libId); if (item) insertItem(item, slot); return; }
           moveKey(Number(e.dataTransfer.getData('text/plain')), slot);
         },

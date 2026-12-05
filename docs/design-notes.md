@@ -146,7 +146,8 @@ shows up.
 - ⓘ help for the remaining key setup intricacies (see "Editor help" above).
 - ~~Editing library items in place ("Update the original" when re-saving keys inserted from it).~~
   Done 2026-12-05.
-- Keypad layout: once settled, make it the built-in one and lock layout editing again; keep the
+- Keypad layout (lock done 2026-12-05; the user's layout to become the built-in one when they send
+  their keypad.json): once settled, make it the built-in one and lock layout editing again; keep the
   functional settings (preset, title, send pathway) exposed (see "Keypad layout" above).
 - A long inspector: group sections (look, source, press, preview) so they can be folded.
 - ~~Dimmers: a level bar on the key (width follows the value).~~ Done 2026-11-03: Level bar face layer.

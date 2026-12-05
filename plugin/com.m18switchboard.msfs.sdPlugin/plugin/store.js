@@ -201,7 +201,8 @@ class ProfileStore {
     writeJson(this.settingsFile, s);
   }
 
-  // The keypad layout: { keys }, or {} for the built-in one.
+  // The keypad layout: { keys, locked }; without keys, the built-in one. locked: false while its
+  // editing is unlocked (locked when missing).
   readKeypad() {
     return readJson(this.keypadFile, this.log) || {};
   }

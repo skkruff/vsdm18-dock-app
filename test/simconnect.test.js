@@ -175,6 +175,15 @@ const C172_PATH = 'd:\\mfs2024\\official2024\\onestore\\asobo-aircraft-c172sp-as
     assert.deepStrictEqual(ex.slice(3), [1, ex[4], 16, 2], 'priority group, flags, then the values');
     sim.send({ event: 'FUELSYSTEM_PUMP_TOGGLE', value: [2] });
     assert.strictEqual(handle.last('transmitClientEvent')[3], 2);
+    // Negative values (review 2026-12-05): two's complement, as the sim sends them; node-simconnect
+    // writes unsigned and would throw on -1.
+    sim.send({ event: 'AP_VS_VAR_SET_ENGLISH', value: -500 });
+    assert.strictEqual(handle.last('transmitClientEvent')[3], 4294966796);
+    sim.send({ event: 'X', value: [-1, 2] });
+    assert.deepStrictEqual(handle.last('transmitClientEventEx').slice(5, 7), [4294967295, 2]);
+    sim.send({ event: 'X', value: 2.7 });
+    assert.strictEqual(handle.last('transmitClientEvent')[3], 2, 'whole numbers');
+    for (const v of [4294966796, 4294967295, 2]) Buffer.alloc(4).writeUInt32LE(v, 0); // all writable
   }
 
   // Writing a simvar: one data definition per variable, reused, value as a float64.

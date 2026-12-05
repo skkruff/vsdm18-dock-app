@@ -39,6 +39,10 @@ const OBSERVE_GROUP = 1;
 const OBSERVE_BATCH = 800;
 // The parameter arrives unsigned: -1 shows as 4294967295.
 const signed = v => (typeof v === 'number' && v > 0x7fffffff ? v - 0x100000000 : v);
+// And back: event data is a DWORD, written unsigned by node-simconnect, which throws on a negative
+// number (review 2026-12-05: a learned -1, or a VS of -500, failed to send). Two's complement,
+// as the sim itself sends it; fractions are cut (events take whole numbers).
+const dword = v => Math.trunc(Number(v) || 0) >>> 0;
 const AIRCRAFT_STATE_REQUEST = 2;
 const AIRCRAFT_VARS = [
   { name: 'TITLE', unit: null, type: 'string' },
@@ -263,12 +267,12 @@ class SimConnectBackend extends EventEmitter {
     if (!this.handle) throw new Error('not connected');
     const id = this._eventId(event);
     if (Array.isArray(value) && value.length > 1) {
-      const v = value.slice(0, 5).map(n => Number(n) || 0);
+      const v = value.slice(0, 5);
       this._track(this.handle.transmitClientEventEx(USER, id, GROUP_PRIORITY_HIGHEST,
-        EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY, ...v), `send ${event} ${v.join(', ')}`);
+        EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY, ...v.map(dword)), `send ${event} ${v.join(', ')}`);
       return;
     }
-    const one = Array.isArray(value) ? Number(value[0]) || 0 : value;
+    const one = dword(Array.isArray(value) ? value[0] : value);
     this._track(this.handle.transmitClientEvent(USER, id, one,
       GROUP_PRIORITY_HIGHEST, EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY), `send ${event}`);
   }

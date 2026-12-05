@@ -638,6 +638,14 @@ const text = uri => decodeURIComponent(uri);
     simP.sent.length = 0;
     eP.keyDown(2); simP.simvar('L:HDG', 0); eP.keyUp(2);
     assert.deepStrictEqual(simP.sent.map(a => [a.event, a.value]), [['A', 1], ['A', 0]], 'release from the press chosen at key down');
+    // Review 2026-12-05: the page or aircraft changing mid-hold sends the release then, once.
+    simP.sent.length = 0;
+    eP.keyDown(2);
+    eP.setPage(0);
+    await tick();
+    eP.keyUp(2);
+    assert.deepStrictEqual(simP.sent.map(a => [a.event, a.value]), [['B', 1], ['B', 0]], 'released when the page changed, not again on key up');
+    simP.simvar('L:VS', 4); simP.simvar('L:HDG', 0); // re-subscribed: the sim reports them again
     simP.sent.length = 0;
     eP.keyDown(3); eP.keyUp(3);
     assert.deepStrictEqual(simP.sent, [], 'a case with no press does nothing');

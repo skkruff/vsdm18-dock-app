@@ -281,6 +281,9 @@ async function saveToLibrary() {
     close();
     libOpen.add(category);
     const saved = await api('POST', '/api/library', { name: name.value.trim(), category, keys: g });
+    // The keys now come from the new item: a later save offers to update it (review 2026-12-05).
+    // Bookkeeping only: stored with the profile's next save, not marked as an unsaved change.
+    for (const s of S.selected) if (keys()[s]) keys()[s].fromLibrary = saved.id;
     S.libSel = saved.id; // shown below the list straight away
     await loadLibrary();
     status(`"${name.value.trim()}" saved to ${category}${g.length > 1 ? ' (and Groups)' : ''}`, 'good');

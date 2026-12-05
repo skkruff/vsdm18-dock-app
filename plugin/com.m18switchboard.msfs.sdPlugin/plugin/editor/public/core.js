@@ -118,7 +118,9 @@ function stepHistory(from, to, word) {
   to.push({ state: snapshot(), page: entry.page });
   const { p, k } = JSON.parse(entry.state);
   S.profile = p;
-  if (S.keypad && k) S.keypad.keys = k;
+  // A locked keypad layout stays as it is (review 2026-12-05: undoing into an older layout made
+  // it unsaved, its save was refused, and that stopped the profile saving too).
+  if (S.keypad && k && !S.keypad.locked) S.keypad.keys = k;
   S.page = entry.page === KP || entry.page < S.profile.pages.length ? entry.page : 0;
   // Unsaved when it differs from what is on disk.
   S.dirty = JSON.stringify(cleanedProfile(S.profile)) !== JSON.stringify(cleanedProfile(S.saved));

@@ -672,9 +672,12 @@ class ProfileEngine {
   }
 
   _stopHolds() {
-    // Never leave a shortcut held down when the page or aircraft changes.
+    // Never leave a shortcut held down, or a spring-loaded position held (a START, a generator
+    // TRIP), when the page or aircraft changes: their release goes now (review 2026-12-05; the key
+    // up that follows finds no press and does nothing).
     for (const p of this.pressing.values()) {
       if (p.kind === 'keys') { try { this.keyboard.up(p.keys); } catch (e) { /* helper gone */ } }
+      else { try { this._release(p); } catch (e) { this.log('release failed', { error: e.message }); } }
     }
     this.pressing.clear();
     for (const t of this.holdTimers.values()) clearInterval(t);
@@ -702,7 +705,7 @@ class ProfileEngine {
           if (!this.keyboard) throw new Error('no keyboard');
           if (p.whileHeld) {
             this.keyboard.down(p.keys, { focus: p.focus !== false });
-            this.pressing.set(slot, { kind: 'keys', keys: p.keys, press: p });
+            this.pressing.set(slot, { kind: 'keys', keys: p.keys, press: p, key });
           } else this.keyboard.tap(p.keys, { focus: p.focus !== false });
           this.log('press', { keys: p.keys });
           return;
@@ -711,7 +714,7 @@ class ProfileEngine {
           // holdMs (default 400, the hold-to-ramp threshold proven in flight) and a hold at holdMs.
           if (p.hold === undefined) return this._runAction(slot, key, p.tap);
           this._stopHold(slot);
-          const r = { kind: 'taphold', held: false, press: p };
+          const r = { kind: 'taphold', held: false, press: p, key };
           this.pressing.set(slot, r);
           this.holdTimers.set(slot, setTimeout(() => {
             r.held = true;
@@ -722,7 +725,7 @@ class ProfileEngine {
         default:
           this._runAction(slot, key, p);
           // A keypad it opened swallows the release instead.
-          if (!this.swallowed.has(slot)) this.pressing.set(slot, { kind: 'simple', press: p });
+          if (!this.swallowed.has(slot)) this.pressing.set(slot, { kind: 'simple', press: p, key });
           // Some aircraft drop spring-loaded positions (e.g. START) after a moment unless the input
           // keeps arriving, like a "repeat input" binding. Re-send while the key is held.
           if (!Array.isArray(p) && typeof p.hold === 'number' && p.repeatMs) {
@@ -748,21 +751,26 @@ class ProfileEngine {
     try {
       if (pressing && pressing.kind === 'keys') return this.keyboard.up(pressing.keys);
       // The press chosen at key down (press by state); none when the page or aircraft changed.
-      const p = pressing && pressing.press;
-      if (!key || !p) return;
-      if (pressing.kind === 'taphold') {
-        if (!pressing.held && p.tap !== undefined) this._runAction(slot, key, p.tap);
-        // A spring-loaded position held as the hold action goes back when let go (user report
-        // 2026-11-30: its On release was never sent).
-        const h = p.hold;
-        if (pressing.held && h && !Array.isArray(h) && typeof h.hold === 'number' && h.release !== undefined) this._act(key, h, 'up');
-        return;
-      }
-      if (!Array.isArray(p) && p.release !== undefined) this._act(key, p, 'up');
+      if (!key || !pressing || !pressing.press) return;
+      if (pressing.kind === 'taphold' && !pressing.held && pressing.press.tap !== undefined) this._runAction(slot, pressing.key, pressing.press.tap);
+      this._release(pressing);
     } catch (e) {
       this.log('release failed', { slot, error: e.message });
       this.display.alert(slot);
     }
+  }
+
+  // What letting go of a press sends: a spring-loaded position's release, or an event's On release
+  // (a tap / hold's hold action, once held: user report 2026-11-30, its On release was never sent).
+  _release(pressing) {
+    const { press: p, key } = pressing;
+    if (!p || !key) return;
+    if (pressing.kind === 'taphold') {
+      const h = p.hold;
+      if (pressing.held && h && !Array.isArray(h) && typeof h.hold === 'number' && h.release !== undefined) this._act(key, h, 'up');
+      return;
+    }
+    if (pressing.kind === 'simple' && !Array.isArray(p) && p.release !== undefined) this._act(key, p, 'up');
   }
 
   // An action, or a list of actions done in order.

@@ -58,6 +58,17 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-05, code review of everything since the 2026-11-17 review (sim layer, engine,
+  renderer, validation, store, editor server and pages), with tests for each fix; all unit and
+  editor tests also pass on Node 20.8.1. Fixed: (1) a negative sim event value (a learned -1, a
+  VS of -500) threw "out of range" in node-simconnect, which writes event data unsigned: now sent
+  as two's complement, fractions cut; (2) a page or aircraft change while a spring-loaded key was
+  held dropped its release (a START or generator TRIP left held): the release is sent then;
+  (3) Undo could put a locked keypad layout back to an older version, whose refused save then
+  stopped the profile saving: a locked layout is left alone; (4) keys saved to the library as a
+  new item still pointed at the old one (or at none): they now point at the item just saved.
+  Left as is: a deleted profile's history stays, so a new profile saved under the same file name
+  shows the old versions (a way to recover a deleted profile).
 - 2026-12-05, editor tests only: keypad layout locked (Unlock / Lock in the Keypad tab, kept in
   keypad.json; the server refuses layout changes while locked).
 - 2026-12-05, unit + editor tests only: library items updated in place (Update "‹item›" when

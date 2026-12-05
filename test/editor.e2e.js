@@ -162,6 +162,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.click('#libSaveOk');
     await page.waitForSelector('.lib-item:has-text("Magnetos copy")');
     assert.strictEqual(library().length, libCount + 1, 'saved as new');
+    const copyId = library().find(i => i.name === 'Magnetos copy').id;
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[11].fromLibrary), copyId, 'the keys now point at the new item');
 
     // Drag a single shipped key from the library onto an empty slot.
     await page.fill('#libSearch', 'BAT (C172');

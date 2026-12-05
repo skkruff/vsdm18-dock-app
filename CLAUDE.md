@@ -116,6 +116,7 @@ data folder is still `%APPDATA%\HotSpot\StreamDock`.
   and editor tests run on (not the shipped ones). `editor.e2e.js` drives the editor in
   Chromium against `editor-harness.js` (`npm run test:editor`, needs Playwright);
   `node test/editor-harness.js [iconDir]` runs the editor on a fake sim for development.
+- `my-profiles/`: backup copies of the user's finished profiles (not shipped or loaded).
 - `docs/aircraft/`: per-aircraft control inventories and input event lists.
 - `docs/hardware.md`: M18 key layout and slot numbering. `docs/icons.md`, `docs/icon-index.md`:
   icon library.

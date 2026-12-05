@@ -1,0 +1,3377 @@
+{
+  "id": "bs-caravan-passengerpod",
+  "name": "BlackSquare Caravan Passenger + Cargo Pod",
+  "match": {
+    "path": [
+      "bksq-aircraft-caravanprocargopod"
+    ]
+  },
+  "pages": [
+    {
+      "name": "Primary",
+      "keys": {
+        "0": {
+          "type": "switch",
+          "label": "STBY ALT\nPWR",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_StandbyAlternatorSwitch",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_StandbyAlternatorSwitch",
+            "unit": "number"
+          }
+        },
+        "1": {
+          "type": "switch",
+          "label": "BATTERY",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "ELECTRICAL_BATTERY_1"
+          }
+        },
+        "2": {
+          "type": "switch",
+          "label": "LEFT\nLDG",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_LANDING_1"
+          },
+          "separator": true
+        },
+        "3": {
+          "type": "switch",
+          "label": "TAXI\nRECOG",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_TAXI_1"
+          },
+          "separator": true
+        },
+        "4": {
+          "type": "switch",
+          "label": "RIGHT\nLDG",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_LANDING_2"
+          },
+          "separator": true
+        },
+        "5": {
+          "type": "switch",
+          "label": "STARTER",
+          "press": {
+            "tap": {
+              "cycle": [
+                1,
+                0
+              ]
+            },
+            "hold": {
+              "set": 2
+            }
+          },
+          "states": {
+            "0": "on",
+            "1": "off",
+            "2": "armed"
+          },
+          "read": {
+            "input": "ENGINE_STARTER_IGNITION_1"
+          },
+          "sublabels": {
+            "0": "START",
+            "1": "OFF",
+            "2": "MOTOR"
+          },
+          "border": true
+        },
+        "6": {
+          "type": "switch",
+          "label": "FUEL\nBOOST",
+          "press": {
+            "tap": {
+              "cycle": [
+                1,
+                0
+              ],
+              "var": {
+                "var": "L:var_FuelPumpSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "set": 2,
+              "var": {
+                "var": "L:var_FuelPumpSwitch",
+                "unit": "number"
+              }
+            }
+          },
+          "states": {
+            "0": "on",
+            "1": "armed",
+            "2": "off"
+          },
+          "read": {
+            "var": "L:var_FuelPumpSwitch",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "ON",
+            "1": "NORM",
+            "2": "OFF"
+          }
+        },
+        "7": {
+          "type": "switch",
+          "label": "STROBE",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_STROBE_1"
+          },
+          "separator": true
+        },
+        "8": {
+          "type": "switch",
+          "label": "NAV",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_NAV_1"
+          },
+          "separator": true
+        },
+        "9": {
+          "type": "switch",
+          "label": "BEACON",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_BEACON_1"
+          },
+          "separator": true
+        },
+        "10": {
+          "type": "switch",
+          "label": "AVIONICS\n1",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "ELECTRICAL_AVIONICS_BUS_1"
+          }
+        },
+        "11": {
+          "type": "switch",
+          "label": "AVIONICS\n2",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "ELECTRICAL_AVIONICS_BUS_2"
+          }
+        },
+        "12": {
+          "type": "switch",
+          "label": "INERTIAL\nSEPARATOR",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "HANDLING_INERTSEP"
+          }
+        },
+        "13": {
+          "type": "switch",
+          "label": "LEFT FUEL SHUTOFF",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "icon",
+                "crop": "auto",
+                "x": 34,
+                "y": 12,
+                "w": 136.8,
+                "h": 72.5,
+                "icon": "fuel"
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "icon",
+                "crop": "auto",
+                "x": -28,
+                "y": 15,
+                "w": 132,
+                "h": 70,
+                "icon": "arrow_left"
+              }
+            ]
+          },
+          "read": {
+            "input": "FUEL_SELECTOR_1"
+          }
+        },
+        "14": {
+          "type": "switch",
+          "label": "RIGHT FUEL SHUTOFF",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "icon",
+                "crop": "auto",
+                "x": -23,
+                "y": 12,
+                "w": 136.8,
+                "h": 72.5,
+                "icon": "fuel"
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "icon",
+                "crop": "auto",
+                "x": 36,
+                "y": 15,
+                "w": 132,
+                "h": 70,
+                "icon": "arrow_right"
+              }
+            ]
+          },
+          "read": {
+            "input": "FUEL_SELECTOR_2"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ice & Int. Lights",
+      "keys": {
+        "0": {
+          "type": "switch",
+          "label": "PITOT\nHEAT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_PitotHeat_L",
+              "unit": "bool"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "CIRCUIT SWITCH ON:22",
+            "unit": "bool"
+          },
+          "border": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "PITOT\nHEAT",
+                "x": 72,
+                "y": 47,
+                "size": 40
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 4,
+                "r": 14,
+                "color": "#00ff00"
+              }
+            ],
+            "background": "#000000"
+          }
+        },
+        "1": {
+          "type": "switch",
+          "label": "STALL\nHEAT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_PitotHeat_R",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "CIRCUIT SWITCH ON:30",
+            "unit": "bool"
+          },
+          "border": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "STALL\nHEAT",
+                "x": 72,
+                "y": 47,
+                "size": 40
+              },
+              {
+                "kind": "sublabel"
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 4,
+                "r": 14,
+                "color": "#00ff00"
+              }
+            ]
+          }
+        },
+        "2": {
+          "type": "switch",
+          "label": "WING\nLIGHT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "input": "LIGHTING_WING_1"
+          },
+          "border": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "WING\nLIGHT",
+                "x": 72,
+                "y": 47,
+                "size": 40
+              },
+              {
+                "kind": "sublabel"
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 4,
+                "r": 14,
+                "color": "#00ff00"
+              }
+            ]
+          }
+        },
+        "3": {
+          "type": "rotary",
+          "label": "L FLT\nPANEL",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_PanelLightKnob_L",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_PanelLightKnob_L",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "levelBar": true,
+          "hideValue": true,
+          "read": {
+            "var": "L:var_PanelLightKnob_L",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "4": {
+          "type": "rotary",
+          "label": "R FLT\nPANEL",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_PanelLightKnob_R",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_PanelLightKnob_R",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "levelBar": true,
+          "hideValue": true,
+          "read": {
+            "var": "L:var_PanelLightKnob_R",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "5": {
+          "type": "switch",
+          "label": "W/S\nDEICE",
+          "press": {
+            "cycle": [
+              1,
+              0
+            ],
+            "var": {
+              "var": "L:var_WindshieldDeiceSwitch",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "on",
+            "1": "off",
+            "2": "armed"
+          },
+          "read": {
+            "var": "L:var_WindshieldDeiceSwitch",
+            "unit": "number"
+          },
+          "sublabels": {
+            "2": "MANUAL"
+          },
+          "border": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "W/S\nDEICE",
+                "x": 72,
+                "y": 46,
+                "size": 36
+              },
+              {
+                "kind": "sublabel"
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 4,
+                "r": 14,
+                "color": "#00ff00"
+              }
+            ]
+          }
+        },
+        "6": {
+          "type": "switch",
+          "label": "PROP\nDEICE",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_PropDeiceSwitch",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "on",
+            "1": "off",
+            "2": "armed"
+          },
+          "read": {
+            "var": "L:var_PropDeiceSwitch",
+            "unit": "number"
+          },
+          "sublabels": {
+            "2": "MANUAL"
+          },
+          "border": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "PROP\nDEICE",
+                "x": 72,
+                "y": 46,
+                "size": 36
+              },
+              {
+                "kind": "sublabel"
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 4,
+                "r": 14,
+                "color": "#00ff00"
+              }
+            ]
+          }
+        },
+        "7": {
+          "type": "readout",
+          "label": "BOOT\nPRESS",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_AirframeDeiceSwitch",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_AirframeDeiceTimer",
+            "unit": "number"
+          },
+          "hideValue": true,
+          "levelBar": true,
+          "levelMin": -1,
+          "levelMax": 54,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "BOOT\nPRESS",
+                "x": 72,
+                "y": 47,
+                "size": 40
+              },
+              {
+                "kind": "level",
+                "min": -1,
+                "max": 54,
+                "dir": "left"
+              },
+              {
+                "kind": "border",
+                "w": 4,
+                "r": 14,
+                "color": "#00ff00"
+              }
+            ]
+          }
+        },
+        "8": {
+          "type": "rotary",
+          "label": "L FLOOD",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_FloodLightKnob_L",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_FloodLightKnob_L",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "levelBar": true,
+          "hideValue": true,
+          "read": {
+            "var": "L:var_FloodLightKnob_L",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "9": {
+          "type": "rotary",
+          "label": "R FLOOD",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_FloodLightKnob_R",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_FloodLightKnob_R",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "levelBar": true,
+          "hideValue": true,
+          "read": {
+            "var": "L:var_FloodLightKnob_R",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "10": {
+          "type": "switch",
+          "label": "CABIN",
+          "press": [
+            {
+              "cycle": [
+                0,
+                1
+              ],
+              "var": {
+                "var": "L:var_CabinLights",
+                "unit": "bool"
+              }
+            },
+            {
+              "event": "ELECTRICAL_BUS_TO_BATTERY_CONNECTION_TOGGLE",
+              "value": [
+                16,
+                2
+              ]
+            }
+          ],
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "LIGHT CABIN ON",
+            "unit": "bool"
+          },
+          "separator": true
+        },
+        "11": {
+          "type": "rotary",
+          "label": "PED OVHD",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_PedestalLightKnob",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_PedestalLightKnob",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "hideValue": true,
+          "levelBar": true,
+          "separator": true,
+          "read": {
+            "var": "L:var_PedestalLightKnob",
+            "unit": "number"
+          }
+        },
+        "12": {
+          "type": "rotary",
+          "label": "CKT BKR",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_CircuitBreakerLightKnob",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_CircuitBreakerLightKnob",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "hideValue": true,
+          "levelBar": true,
+          "separator": true,
+          "read": {
+            "var": "L:var_CircuitBreakerLightKnob",
+            "unit": "number"
+          }
+        },
+        "13": {
+          "type": "rotary",
+          "label": "ENG INST",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_EngineInstrumentLightsKnob",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_EngineInstrumentLightsKnob",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "levelBar": true,
+          "hideValue": true,
+          "read": {
+            "var": "L:var_EngineInstrumentLightsKnob",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "14": {
+          "type": "rotary",
+          "label": "RADIO",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_RadioLightsKnob",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_RadioLightsKnob",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "levelBar": true,
+          "hideValue": true,
+          "read": {
+            "var": "L:var_RadioLightsKnob",
+            "unit": "number"
+          },
+          "separator": true
+        }
+      }
+    },
+    {
+      "name": "Radio Stack",
+      "keys": {
+        "0": {
+          "type": "readout",
+          "label": "COM1",
+          "read": {
+            "var": "COM RECEIVE:1",
+            "unit": "bool"
+          },
+          "decimals": 3,
+          "press": {
+            "event": "COM1_RADIO_SWAP"
+          },
+          "stateBar": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "COM1",
+                "x": 72,
+                "y": 20,
+                "size": 34
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 70,
+                "size": 40,
+                "read": {
+                  "var": "COM ACTIVE FREQUENCY:1",
+                  "unit": "MHz"
+                },
+                "decimals": 3
+              },
+              {
+                "kind": "bar",
+                "h": 18.9,
+                "r": 5.5,
+                "y": 107.4
+              }
+            ]
+          },
+          "states": {
+            "0": "clear",
+            "1": "on"
+          }
+        },
+        "1": {
+          "type": "readout",
+          "label": "COM1 STBY",
+          "read": {
+            "var": "COM STANDBY FREQUENCY:1",
+            "unit": "MHz"
+          },
+          "decimals": 3,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "COM1 STBY",
+                "x": 72,
+                "y": 28,
+                "size": 24
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 54
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 100,
+                "size": 42,
+                "color": "#c0c0c0"
+              }
+            ]
+          },
+          "press": {
+            "keypad": {
+              "preset": "com1"
+            }
+          }
+        },
+        "2": {
+          "type": "readout",
+          "label": "XPDR",
+          "read": {
+            "var": "TRANSPONDER CODE:1",
+            "unit": "number"
+          },
+          "pad": 4,
+          "press": {
+            "keypad": {
+              "preset": "xpdr"
+            }
+          }
+        },
+        "3": {
+          "type": "readout",
+          "label": "NAV1",
+          "read": {
+            "var": "NAV ACTIVE FREQUENCY:1",
+            "unit": "MHz"
+          },
+          "decimals": 2,
+          "pad": 0,
+          "press": {
+            "event": "NAV1_RADIO_SWAP"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "NAV1",
+                "x": 72,
+                "y": 21,
+                "size": 40
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 108,
+                "size": 42
+              },
+              {
+                "kind": "separator",
+                "x": 72,
+                "y": 72,
+                "w": 68,
+                "h": 10,
+                "r": 3
+              }
+            ]
+          }
+        },
+        "4": {
+          "type": "readout",
+          "label": "NAV1 STBY",
+          "read": {
+            "var": "NAV STANDBY FREQUENCY:1",
+            "unit": "MHz"
+          },
+          "decimals": 2,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "NAV1 STBY",
+                "x": 72,
+                "y": 28,
+                "size": 24
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 54
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 100,
+                "size": 42,
+                "color": "#c0c0c0"
+              }
+            ]
+          },
+          "press": {
+            "keypad": {
+              "preset": "nav1"
+            }
+          }
+        },
+        "5": {
+          "type": "readout",
+          "label": "COM2",
+          "read": {
+            "var": "COM RECEIVE:2",
+            "unit": "bool"
+          },
+          "decimals": 3,
+          "press": {
+            "event": "COM2_RADIO_SWAP"
+          },
+          "stateBar": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "COM2",
+                "x": 72,
+                "y": 20,
+                "size": 34
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 70,
+                "size": 40,
+                "read": {
+                  "var": "COM ACTIVE FREQUENCY:2",
+                  "unit": "MHz"
+                },
+                "decimals": 3
+              },
+              {
+                "kind": "bar",
+                "h": 18.9,
+                "r": 5.5,
+                "y": 107.4
+              }
+            ]
+          },
+          "states": {
+            "0": "clear",
+            "1": "on"
+          }
+        },
+        "6": {
+          "type": "readout",
+          "label": "COM2 STBY",
+          "read": {
+            "var": "COM STANDBY FREQUENCY:2",
+            "unit": "MHz"
+          },
+          "decimals": 3,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "COM2 STBY",
+                "x": 72,
+                "y": 28,
+                "size": 24
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 54
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 100,
+                "size": 42,
+                "color": "#c0c0c0"
+              }
+            ]
+          },
+          "press": {
+            "keypad": {
+              "preset": "com2"
+            }
+          }
+        },
+        "7": {
+          "type": "readout",
+          "label": "XPDR",
+          "read": {
+            "var": "TRANSPONDER STATE:1",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "OFF",
+            "1": "STBY",
+            "2": "TEST",
+            "3": "ON",
+            "4": "ALT"
+          },
+          "press": {
+            "tap": {
+              "cycle": [
+                1,
+                3,
+                4
+              ],
+              "var": {
+                "var": "TRANSPONDER STATE:1",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "set": 0,
+              "var": {
+                "var": "TRANSPONDER STATE:1",
+                "unit": "number"
+              }
+            },
+            "holdMs": 800
+          },
+          "states": {
+            "0": "off",
+            "1": "armed",
+            "2": "clear",
+            "3": "on",
+            "4": "on"
+          },
+          "stateBar": true,
+          "hideValue": true
+        },
+        "8": {
+          "type": "readout",
+          "label": "NAV2",
+          "read": {
+            "var": "NAV ACTIVE FREQUENCY:2",
+            "unit": "MHz"
+          },
+          "decimals": 2,
+          "pad": 0,
+          "press": {
+            "event": "NAV2_RADIO_SWAP"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "NAV2",
+                "x": 72,
+                "y": 21,
+                "size": 40
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 108,
+                "size": 42
+              },
+              {
+                "kind": "separator",
+                "x": 72,
+                "y": 72,
+                "w": 68,
+                "h": 10,
+                "r": 3
+              }
+            ]
+          }
+        },
+        "9": {
+          "type": "readout",
+          "label": "NAV2 STBY",
+          "read": {
+            "var": "NAV STANDBY FREQUENCY:2",
+            "unit": "MHz"
+          },
+          "decimals": 2,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "NAV2 STBY",
+                "x": 72,
+                "y": 28,
+                "size": 24
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 54
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 100,
+                "size": 42,
+                "color": "#c0c0c0"
+              }
+            ]
+          },
+          "press": {
+            "keypad": {
+              "preset": "nav2"
+            }
+          }
+        },
+        "10": {
+          "type": "rotary",
+          "label": "COM1",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "input": "AS530_COM1_VOLUME",
+              "wrap": true
+            },
+            "hold": {
+              "step": 2,
+              "input": "AS530_COM1_VOLUME",
+              "wrap": true,
+              "min": 0,
+              "max": 100,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "var": "COM VOLUME:1",
+            "unit": "percent"
+          },
+          "sublabel": "VOL"
+        },
+        "11": {
+          "type": "rotary",
+          "label": "COM2",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "input": "NAVCOM_COM2_VOLUME",
+              "wrap": true
+            },
+            "hold": {
+              "step": 2,
+              "input": "NAVCOM_COM2_VOLUME",
+              "wrap": true,
+              "min": 0,
+              "max": 100,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "var": "COM VOLUME:2",
+            "unit": "percent"
+          },
+          "sublabel": "VOL"
+        }
+      }
+    },
+    {
+      "name": "Autopilot",
+      "keys": {
+        "0": {
+          "type": "readout",
+          "label": "Lateral Active",
+          "read": {
+            "var": "L:var_HeadingIndicator_readonly",
+            "unit": "number"
+          },
+          "logic": {
+            "steps": [
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "L:var_AutopilotIndicator_readonly",
+                      "unit": "number"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT HEADING LOCK",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT BACKCOURSE HOLD",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT APPROACH HOLD",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT NAV1 LOCK",
+                      "unit": "bool"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "GPS DRIVES NAV1",
+                      "unit": "bool"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              }
+            ],
+            "otherwise": {
+              "look": "clear"
+            }
+          },
+          "logicFaces": {
+            "0": {
+              "layers": []
+            },
+            "1": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "HDG",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "font": "14-Segment Bold",
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "2": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "REV",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            },
+            "3": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "APR",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "font": "14-Segment Bold",
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "4": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "ROL",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            },
+            "5": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "NAV",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            },
+            "otherwise": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "GPS",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            }
+          }
+        },
+        "1": {
+          "type": "readout",
+          "label": "Vertical Active",
+          "logic": {
+            "steps": [
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "L:var_AutopilotIndicator_readonly",
+                      "unit": "number"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT GLIDESLOPE ACTIVE",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT ALTITUDE LOCK",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT VERTICAL HOLD",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              }
+            ],
+            "otherwise": {
+              "look": "clear"
+            }
+          },
+          "logicFaces": {
+            "0": {
+              "layers": []
+            },
+            "1": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "GS",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            },
+            "2": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "ALT",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            },
+            "3": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "VS",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                }
+              ]
+            },
+            "otherwise": {
+              "layers": []
+            }
+          }
+        },
+        "2": {
+          "type": "button",
+          "label": "REV",
+          "press": {
+            "event": "AP_BC_HOLD"
+          }
+        },
+        "3": {
+          "type": "button",
+          "label": "UP",
+          "press": {
+            "event": "AP_ALT_VAR_INC",
+            "value": 100
+          },
+          "pressWhen": [
+            {
+              "when": [
+                {
+                  "read": {
+                    "var": "L:PMS50_AUTOPILOT_VERTICAL_ACTIVE",
+                    "unit": "number"
+                  },
+                  "is": 2
+                }
+              ],
+              "press": {
+                "event": "AP_VS_VAR_INC"
+              }
+            }
+          ]
+        },
+        "4": {
+          "type": "readout",
+          "label": "",
+          "read": {
+            "var": "AUTOPILOT ALTITUDE LOCK VAR",
+            "unit": "feet"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 41,
+                "size": 50,
+                "color": "#ff8040",
+                "font": "7-Segment Bold"
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 104,
+                "size": 45,
+                "read": {
+                  "var": "AUTOPILOT VERTICAL HOLD VAR",
+                  "unit": "feet per minute"
+                },
+                "color": "#ff8040",
+                "font": "7-Segment Bold"
+              },
+              {
+                "kind": "text",
+                "text": "FT",
+                "x": 100,
+                "y": 71,
+                "size": 26,
+                "color": "#ff8040"
+              },
+              {
+                "kind": "text",
+                "text": "FPM",
+                "x": 101,
+                "y": 131,
+                "size": 26,
+                "color": "#ff8040"
+              }
+            ]
+          }
+        },
+        "5": {
+          "type": "readout",
+          "label": "Lateral Armed",
+          "logic": {
+            "steps": [
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "L:var_AutopilotIndicator_readonly",
+                      "unit": "number"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT HEADING LOCK",
+                      "unit": "bool"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT BACKCOURSE HOLD",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT APPROACH HOLD",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT NAV1 LOCK",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              }
+            ],
+            "otherwise": {
+              "look": "clear"
+            }
+          },
+          "logicFaces": {
+            "0": {
+              "layers": []
+            },
+            "1": {
+              "layers": []
+            },
+            "2": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "REV",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                },
+                {
+                  "kind": "text",
+                  "text": "A R M",
+                  "x": 100,
+                  "y": 105,
+                  "size": 24,
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "3": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "APR",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                },
+                {
+                  "kind": "text",
+                  "text": "A R M",
+                  "x": 100,
+                  "y": 105,
+                  "size": 24,
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "4": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "NAV",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                },
+                {
+                  "kind": "text",
+                  "text": "A R M",
+                  "x": 100,
+                  "y": 105,
+                  "size": 24,
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "otherwise": {
+              "layers": []
+            }
+          }
+        },
+        "6": {
+          "type": "readout",
+          "label": "Vertical Armed",
+          "logic": {
+            "steps": [
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "L:var_AutopilotIndicator_readonly",
+                      "unit": "number"
+                    },
+                    "is": 0
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "AUTOPILOT GLIDESLOPE ARM",
+                      "unit": "bool"
+                    }
+                  }
+                ],
+                "look": "none"
+              },
+              {
+                "when": [
+                  {
+                    "read": {
+                      "var": "L:var_ArmIndicator_readonly",
+                      "unit": "number"
+                    }
+                  }
+                ],
+                "look": "none"
+              }
+            ],
+            "otherwise": {
+              "look": "clear"
+            }
+          },
+          "logicFaces": {
+            "0": {
+              "layers": []
+            },
+            "1": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "GS",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                },
+                {
+                  "kind": "text",
+                  "text": "A R M",
+                  "x": 100,
+                  "y": 105,
+                  "size": 24,
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "2": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "ALT",
+                  "x": 72,
+                  "y": 72,
+                  "size": 65,
+                  "color": "#ff8040",
+                  "font": "14-Segment Bold"
+                },
+                {
+                  "kind": "text",
+                  "text": "A R M",
+                  "x": 100,
+                  "y": 105,
+                  "size": 24,
+                  "color": "#ff8040"
+                }
+              ]
+            },
+            "otherwise": {
+              "layers": []
+            }
+          }
+        },
+        "7": {
+          "type": "button",
+          "label": "APR",
+          "press": {
+            "event": "AP_APR_HOLD"
+          }
+        },
+        "8": {
+          "type": "button",
+          "label": "DN",
+          "press": {
+            "event": "AP_ALT_VAR_DEC",
+            "value": 100
+          },
+          "pressWhen": [
+            {
+              "when": [
+                {
+                  "read": {
+                    "var": "L:PMS50_AUTOPILOT_VERTICAL_ACTIVE",
+                    "unit": "number"
+                  },
+                  "is": 2
+                }
+              ],
+              "press": {
+                "event": "AP_VS_VAR_DEC"
+              }
+            }
+          ]
+        },
+        "9": {
+          "type": "button",
+          "label": "ALT INC",
+          "press": {
+            "tap": {
+              "event": "AP_ALT_VAR_INC",
+              "value": 100
+            },
+            "hold": {
+              "event": "AP_ALT_VAR_INC",
+              "value": 1000,
+              "repeatMs": 400
+            }
+          },
+          "sublabel": "1000FT",
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "ALT INC",
+                "x": 72,
+                "y": 50,
+                "size": 40
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 116
+              },
+              {
+                "kind": "text",
+                "text": "100FT",
+                "x": 72,
+                "y": 86,
+                "size": 25,
+                "color": "#9aa0a8"
+              }
+            ]
+          }
+        },
+        "10": {
+          "type": "button",
+          "label": "AP",
+          "press": {
+            "event": "AP_MASTER"
+          },
+          "border": true
+        },
+        "11": {
+          "type": "button",
+          "label": "HDG",
+          "press": {
+            "event": "AP_PANEL_HEADING_HOLD",
+            "toggleValue": true
+          }
+        },
+        "12": {
+          "type": "button",
+          "label": "NAV",
+          "press": {
+            "event": "AP_NAV1_HOLD"
+          }
+        },
+        "13": {
+          "type": "button",
+          "label": "ALT",
+          "press": {
+            "event": "AP_ALT_HOLD"
+          }
+        },
+        "14": {
+          "type": "button",
+          "label": "ALT DEC",
+          "press": {
+            "tap": {
+              "event": "AP_ALT_VAR_DEC",
+              "value": 100
+            },
+            "hold": {
+              "event": "AP_ALT_VAR_DEC",
+              "repeatMs": 400,
+              "value": 1000
+            }
+          },
+          "sublabel": "1000FT",
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "ALT DEC",
+                "x": 72,
+                "y": 50,
+                "size": 40
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 116
+              },
+              {
+                "kind": "text",
+                "text": "100FT",
+                "x": 72,
+                "y": 86,
+                "size": 25,
+                "color": "#9aa0a8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Climate Controls",
+      "keys": {
+        "0": {
+          "type": "switch",
+          "label": "AIR CON\nMODE",
+          "press": {
+            "tap": {
+              "cycle": [
+                1,
+                0
+              ],
+              "var": {
+                "var": "L:var_AirconMode",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "cycle": [
+                1,
+                2
+              ],
+              "var": {
+                "var": "L:var_AirconMode",
+                "unit": "number"
+              }
+            }
+          },
+          "states": {
+            "0": "on",
+            "1": "off",
+            "2": "armed"
+          },
+          "read": {
+            "var": "L:var_AirconMode",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "COOL",
+            "1": "OFF",
+            "2": "VENTILATE"
+          },
+          "border": true
+        },
+        "1": {
+          "type": "switch",
+          "label": "AC FAN\nLEFT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_AirConditioningFan_L",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "none",
+            "1": "none"
+          },
+          "read": {
+            "var": "L:var_AirConditioningFan_L",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "LOW",
+            "1": "HIGH"
+          }
+        },
+        "2": {
+          "type": "switch",
+          "label": "AC FAN\nAFT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_AirConditioningFan_Aft",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "none",
+            "1": "none"
+          },
+          "read": {
+            "var": "L:var_AirConditioningFan_Aft",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "LOW",
+            "1": "HIGH"
+          }
+        },
+        "3": {
+          "type": "switch",
+          "label": "AC FAN\nRIGHT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_AirConditioningFan_R",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "none",
+            "1": "none"
+          },
+          "read": {
+            "var": "L:var_AirConditioningFan_R",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "LOW",
+            "1": "HIGH"
+          }
+        },
+        "4": {
+          "type": "readout",
+          "label": "CABIN TEMP",
+          "read": {
+            "var": "L:var_cabinTemperature",
+            "unit": "number"
+          },
+          "convert": "f-c",
+          "suffix": "°C",
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "CABIN TEMP",
+                "x": 72,
+                "y": 30,
+                "size": 40
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 54
+              },
+              {
+                "kind": "value",
+                "x": 72,
+                "y": 96,
+                "size": 46,
+                "bands": [
+                  {
+                    "color": "#00ffff",
+                    "below": 10
+                  },
+                  {
+                    "color": "#ff3b3b",
+                    "above": 32
+                  }
+                ],
+                "color": "#00ff00"
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "5": {
+          "type": "switch",
+          "label": "BLEED AIR\nHEAT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_BleedAirSwitch",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_BleedAirSwitch",
+            "unit": "number"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "BLEED AIR\nHEAT",
+                "x": 72,
+                "y": 47,
+                "size": 32
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 3,
+                "r": 14,
+                "color": "#ff0000"
+              }
+            ]
+          }
+        },
+        "6": {
+          "type": "rotary",
+          "label": "MIXING AIR",
+          "press": {
+            "tap": {
+              "step": -50,
+              "min": 0,
+              "max": 100,
+              "wrap": true
+            },
+            "hold": {
+              "step": -10,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "input": "PASSENGER_CABIN_AIR_3"
+          },
+          "levelBar": true,
+          "hideValue": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "MIXING AIR",
+                "x": 72,
+                "y": 16,
+                "size": 29
+              },
+              {
+                "kind": "level",
+                "min": 100,
+                "max": 0,
+                "dir": "up",
+                "x": 109,
+                "y": 31,
+                "w": 24,
+                "h": 106,
+                "color": "#ffffff",
+                "show": "position"
+              },
+              {
+                "kind": "text",
+                "text": "FLT - PUSH",
+                "x": 60,
+                "y": 45,
+                "size": 20
+              },
+              {
+                "kind": "text",
+                "text": "GND - PULL",
+                "x": 60,
+                "y": 121,
+                "size": 20
+              }
+            ]
+          }
+        },
+        "7": {
+          "type": "rotary",
+          "label": "CABIN AIR",
+          "press": {
+            "tap": {
+              "step": -50,
+              "min": 0,
+              "max": 100,
+              "wrap": true
+            },
+            "hold": {
+              "step": -10,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "input": "PASSENGER_CABIN_AIR_4"
+          },
+          "levelBar": true,
+          "hideValue": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "CABIN AIR",
+                "x": 72,
+                "y": 16,
+                "size": 29
+              },
+              {
+                "kind": "level",
+                "min": 100,
+                "max": 0,
+                "dir": "up",
+                "x": 109,
+                "y": 31,
+                "w": 24,
+                "h": 106,
+                "color": "#ffffff",
+                "show": "position"
+              },
+              {
+                "kind": "text",
+                "text": "FWD CABIN",
+                "x": 60,
+                "y": 45,
+                "size": 20
+              },
+              {
+                "kind": "text",
+                "text": "AFT CABIN",
+                "x": 60,
+                "y": 121,
+                "size": 20
+              }
+            ]
+          }
+        },
+        "8": {
+          "type": "rotary",
+          "label": "DEFROST AIR",
+          "press": {
+            "tap": {
+              "step": -50,
+              "min": 0,
+              "max": 100,
+              "wrap": true
+            },
+            "hold": {
+              "step": -10,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "input": "PASSENGER_CABIN_AIR_5"
+          },
+          "levelBar": true,
+          "hideValue": true,
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "DEFROST AIR",
+                "x": 72,
+                "y": 16,
+                "size": 29
+              },
+              {
+                "kind": "level",
+                "min": 100,
+                "max": 0,
+                "dir": "up",
+                "x": 109,
+                "y": 31,
+                "w": 24,
+                "h": 106,
+                "color": "#ffffff",
+                "show": "position"
+              },
+              {
+                "kind": "text",
+                "text": "FWD CABIN",
+                "x": 60,
+                "y": 45,
+                "size": 20
+              },
+              {
+                "kind": "text",
+                "text": "DEFROST",
+                "x": 60,
+                "y": 121,
+                "size": 20
+              }
+            ]
+          }
+        },
+        "9": {
+          "type": "rotary",
+          "label": "TEMP TARGET",
+          "press": {
+            "tap": {
+              "step": 2,
+              "min": 50,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_CabinTemperatureKnob",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "set": 76,
+              "var": {
+                "var": "L:var_CabinTemperatureKnob",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "°C",
+          "convert": "f-c",
+          "read": {
+            "var": "L:var_CabinTemperatureKnob",
+            "unit": "number"
+          }
+        },
+        "10": {
+          "type": "rotary",
+          "label": "RAM VENT",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true
+            },
+            "hold": {
+              "step": 10,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "input": "PASSENGER_CABIN_AIR_1"
+          },
+          "sublabel": "PILOT"
+        },
+        "11": {
+          "type": "rotary",
+          "label": "VENT AIR L",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_OverheadFan_L",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_OverheadFan_L",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "var": "L:var_OverheadFan_L",
+            "unit": "number"
+          }
+        },
+        "12": {
+          "type": "rotary",
+          "label": "VENT AIR R",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "var": {
+                "var": "L:var_OverheadFan_R",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "step": 5,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100,
+              "var": {
+                "var": "L:var_OverheadFan_R",
+                "unit": "number"
+              }
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "var": "L:var_OverheadFan_R",
+            "unit": "number"
+          }
+        },
+        "13": {
+          "type": "rotary",
+          "label": "RAM VENT",
+          "press": {
+            "tap": {
+              "step": 25,
+              "min": 0,
+              "max": 100,
+              "wrap": true
+            },
+            "hold": {
+              "step": 10,
+              "min": 0,
+              "max": 100,
+              "wrap": true,
+              "repeatMs": 100
+            }
+          },
+          "suffix": "%",
+          "read": {
+            "input": "PASSENGER_CABIN_AIR_2"
+          },
+          "sublabel": "COPILOT"
+        },
+        "14": {
+          "type": "switch",
+          "label": "OXYGEN",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_OxygenOn",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_OxygenOn",
+            "unit": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "Auxiliary",
+      "keys": {
+        "0": {
+          "type": "readout",
+          "label": "QNH",
+          "icon": "set_altimeter",
+          "read": {
+            "var": "KOHLSMAN SETTING MB:1",
+            "unit": "millibars"
+          },
+          "decimals": 0,
+          "press": {
+            "event": "BAROMETRIC"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "icon",
+                "crop": "auto",
+                "x": 5,
+                "y": 7,
+                "w": 132,
+                "h": 72
+              },
+              {
+                "kind": "value",
+                "x": 69,
+                "y": 115,
+                "size": 38,
+                "prefix": "QNH"
+              }
+            ]
+          }
+        },
+        "1": {
+          "type": "readout",
+          "label": "TIME",
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "TIME",
+                "x": 71,
+                "y": 21,
+                "size": 26,
+                "color": "#ffffff"
+              },
+              {
+                "kind": "text",
+                "text": "Local",
+                "x": 23,
+                "y": 69,
+                "size": 22,
+                "color": "#c0c0c0"
+              },
+              {
+                "kind": "value",
+                "x": 99,
+                "y": 69,
+                "size": 38,
+                "format": "time"
+              },
+              {
+                "kind": "text",
+                "text": "Zulu",
+                "x": 23,
+                "y": 108,
+                "size": 23,
+                "color": "#c0c0c0"
+              },
+              {
+                "kind": "value",
+                "x": 99,
+                "y": 108,
+                "size": 38,
+                "read": {
+                  "var": "ZULU TIME",
+                  "unit": "seconds"
+                },
+                "format": "time"
+              }
+            ]
+          },
+          "read": {
+            "var": "LOCAL TIME",
+            "unit": "seconds"
+          },
+          "format": "time"
+        },
+        "2": {
+          "type": "readout",
+          "label": "TIMER",
+          "read": {
+            "timer": "T1"
+          },
+          "format": "duration",
+          "separator": true,
+          "press": {
+            "tap": {
+              "timer": "T1",
+              "action": "toggle"
+            },
+            "hold": [
+              {
+                "timer": "T1",
+                "action": "stop"
+              },
+              {
+                "timer": "T1",
+                "action": "reset"
+              }
+            ],
+            "holdMs": 1000
+          }
+        },
+        "3": {
+          "type": "switch",
+          "label": "EXTERNAL\nPOWER",
+          "press": {
+            "tap": {
+              "cycle": [
+                0,
+                1,
+                2
+              ],
+              "var": {
+                "var": "L:var_ExternalPowerSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": [
+              {
+                "cycle": [
+                  0
+                ],
+                "var": {
+                  "var": "L:var_ExternalPowerCover",
+                  "unit": "number"
+                }
+              },
+              {
+                "set": 0,
+                "var": {
+                  "var": "L:var_ExternalPowerSwitch",
+                  "unit": "number"
+                }
+              }
+            ]
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_ExternalPowerCover",
+            "unit": "number"
+          },
+          "valueFaces": {
+            "0": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "EXTERNAL\nPOWER",
+                  "x": 72,
+                  "y": 47,
+                  "size": 40
+                }
+              ],
+              "background": "#ff0000"
+            },
+            "1": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "EXTERNAL\nPOWER",
+                  "x": 72,
+                  "y": 47,
+                  "size": 40
+                },
+                {
+                  "kind": "sublabel",
+                  "read": {
+                    "var": "L:var_ExternalPowerSwitch",
+                    "unit": "number"
+                  },
+                  "sublabels": {
+                    "0": "OFF",
+                    "1": "STARTER",
+                    "2": "BUS"
+                  },
+                  "y": 109,
+                  "size": 41
+                }
+              ]
+            }
+          },
+          "pressWhen": [
+            {
+              "when": [
+                {
+                  "read": {
+                    "var": "L:var_ExternalPowerCover",
+                    "unit": "number"
+                  },
+                  "is": 0
+                }
+              ],
+              "press": {
+                "hold": {
+                  "set": 1,
+                  "var": {
+                    "var": "L:var_ExternalPowerCover",
+                    "unit": "number"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "4": {
+          "type": "switch",
+          "label": "ELEC\nMETER",
+          "press": {
+            "step": 1,
+            "var": {
+              "var": "L:var_meterMode",
+              "unit": "number"
+            },
+            "min": 0,
+            "max": 3,
+            "wrap": true
+          },
+          "states": {
+            "0": "none",
+            "1": "none",
+            "2": "none",
+            "3": "none"
+          },
+          "read": {
+            "var": "L:var_meterMode",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "GEN",
+            "1": "ALT",
+            "2": "BATT",
+            "3": "VOLT"
+          }
+        },
+        "5": {
+          "type": "switch",
+          "label": "SMOKE",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_NoSmokingSign",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_NoSmokingSign",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "6": {
+          "type": "switch",
+          "label": "SEAT\nBELT",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:var_SeatbeltSign",
+              "unit": "number"
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "L:var_SeatbeltSign",
+            "unit": "number"
+          },
+          "separator": true
+        },
+        "7": {
+          "type": "button",
+          "label": "SIM\nPAUSE",
+          "press": {
+            "keys": "Pause"
+          },
+          "read": {
+            "sim": "paused"
+          },
+          "states": {
+            "0": "clear",
+            "1": "off"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "SIM\nPAUSE",
+                "x": 72,
+                "y": 49,
+                "size": 34
+              },
+              {
+                "kind": "sublabel",
+                "x": 72,
+                "y": 104
+              },
+              {
+                "kind": "bar"
+              }
+            ]
+          }
+        },
+        "8": {
+          "type": "switch",
+          "label": "GEN",
+          "press": {
+            "hold": {
+              "hold": 2,
+              "release": 0,
+              "var": {
+                "var": "L:var_GeneratorSwitch",
+                "unit": "number"
+              }
+            }
+          },
+          "states": {
+            "0": "on",
+            "1": "off"
+          },
+          "read": {
+            "var": "L:var_GeneratorOffIndicator_readonly",
+            "unit": "number"
+          },
+          "pressWhen": [
+            {
+              "when": [
+                {
+                  "read": {
+                    "var": "L:var_GeneratorOffIndicator_readonly",
+                    "unit": "number"
+                  }
+                }
+              ],
+              "press": {
+                "hold": {
+                  "hold": 1,
+                  "release": 0,
+                  "var": {
+                    "var": "L:var_GeneratorSwitch",
+                    "unit": "number"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "9": {
+          "type": "switch",
+          "label": "RADAR",
+          "press": {
+            "tap": {
+              "cycle": [
+                1,
+                3,
+                4,
+                5
+              ],
+              "var": {
+                "var": "L:var_RadarMode",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "cycle": [
+                0,
+                1
+              ],
+              "var": {
+                "var": "L:var_RadarMode",
+                "unit": "number"
+              }
+            }
+          },
+          "states": {
+            "0": "off",
+            "1": "clear",
+            "2": "armed",
+            "3": "on",
+            "4": "none",
+            "5": "none"
+          },
+          "read": {
+            "var": "L:var_RadarMode",
+            "unit": "number"
+          },
+          "sublabels": {
+            "0": "OFF",
+            "1": "STBY",
+            "2": "TST",
+            "3": "ON",
+            "4": "SYSTEMS",
+            "5": "FAILURES"
+          }
+        },
+        "10": {
+          "type": "switch",
+          "label": "AVIONICS\nSTBY\nPWR",
+          "press": {
+            "tap": {
+              "cycle": [
+                0,
+                1
+              ],
+              "var": {
+                "var": "L:var_StandbyAvionicsPowerSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": [
+              {
+                "cycle": [
+                  0
+                ],
+                "var": {
+                  "var": "L:var_StandbyAvionicsPowerCover",
+                  "unit": "number"
+                }
+              },
+              {
+                "set": 0,
+                "var": {
+                  "var": "L:var_StandbyAvionicsPowerSwitch",
+                  "unit": "number"
+                }
+              }
+            ]
+          },
+          "read": {
+            "var": "L:var_StandbyAvionicsPowerCover",
+            "unit": "number"
+          },
+          "valueFaces": {
+            "0": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "AVIONICS\nSTBY\nPWR",
+                  "x": 72,
+                  "y": 47,
+                  "size": 30
+                }
+              ],
+              "background": "#ff0000"
+            },
+            "1": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "AVIONICS\nSTBY\nPWR",
+                  "x": 72,
+                  "y": 47,
+                  "size": 30
+                },
+                {
+                  "kind": "bar",
+                  "read": {
+                    "var": "L:var_StandbyAvionicsPowerSwitch",
+                    "unit": "number"
+                  },
+                  "states": {
+                    "0": "off",
+                    "1": "on"
+                  }
+                }
+              ]
+            }
+          },
+          "pressWhen": [
+            {
+              "when": [
+                {
+                  "read": {
+                    "var": "L:var_StandbyAvionicsPowerCover",
+                    "unit": "number"
+                  },
+                  "is": 0
+                }
+              ],
+              "press": {
+                "hold": {
+                  "set": 1,
+                  "var": {
+                    "var": "L:var_StandbyAvionicsPowerCover",
+                    "unit": "number"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "11": {
+          "type": "switch",
+          "label": "AVIONICS\nBUS TIE",
+          "press": {
+            "tap": {
+              "cycle": [
+                0,
+                1
+              ],
+              "var": {
+                "var": "L:var_AvionicsBusTieSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": [
+              {
+                "cycle": [
+                  0
+                ],
+                "var": {
+                  "var": "L:var_AvionicsBusTieCover",
+                  "unit": "number"
+                }
+              },
+              {
+                "set": 0,
+                "var": {
+                  "var": "L:var_AvionicsBusTieSwitch",
+                  "unit": "number"
+                }
+              }
+            ]
+          },
+          "read": {
+            "var": "L:var_AvionicsBusTieCover",
+            "unit": "number"
+          },
+          "valueFaces": {
+            "0": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "AVIONICS\nBUS TIE",
+                  "x": 72,
+                  "y": 47,
+                  "size": 40
+                }
+              ],
+              "background": "#ff0000"
+            },
+            "1": {
+              "layers": [
+                {
+                  "kind": "text",
+                  "text": "AVIONICS\nBUS TIE",
+                  "x": 72,
+                  "y": 47,
+                  "size": 40
+                },
+                {
+                  "kind": "bar",
+                  "read": {
+                    "var": "L:var_AvionicsBusTieSwitch",
+                    "unit": "number"
+                  },
+                  "states": {
+                    "0": "off",
+                    "1": "on"
+                  }
+                }
+              ]
+            }
+          },
+          "pressWhen": [
+            {
+              "when": [
+                {
+                  "read": {
+                    "var": "L:var_AvionicsBusTieCover",
+                    "unit": "number"
+                  },
+                  "is": 0
+                }
+              ],
+              "press": {
+                "hold": {
+                  "set": 1,
+                  "var": {
+                    "var": "L:var_AvionicsBusTieCover",
+                    "unit": "number"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "12": {
+          "type": "switch",
+          "label": "ALT STATIC",
+          "press": {
+            "cycle": [
+              0,
+              100
+            ],
+            "input": "PASSENGER_CABIN_AIR_8"
+          },
+          "states": {
+            "0": "off",
+            "1": "on"
+          },
+          "read": {
+            "var": "ALTERNATE STATIC SOURCE OPEN",
+            "unit": "bool"
+          },
+          "face": {
+            "layers": [
+              {
+                "kind": "text",
+                "text": "ALT STATIC",
+                "x": 72,
+                "y": 47,
+                "size": 31
+              },
+              {
+                "kind": "bar"
+              },
+              {
+                "kind": "border",
+                "w": 3,
+                "r": 14,
+                "color": "#ff0000"
+              }
+            ]
+          }
+        },
+        "13": {
+          "type": "switch",
+          "label": "IGNITION",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ]
+          },
+          "states": {
+            "0": "none",
+            "1": "none"
+          },
+          "read": {
+            "input": "ENGINE_IGNITION_1"
+          },
+          "sublabels": {
+            "0": "NORM",
+            "1": "ON"
+          }
+        },
+        "14": {
+          "type": "button",
+          "label": "TABLET",
+          "press": {
+            "cycle": [
+              0,
+              1
+            ],
+            "var": {
+              "var": "L:bksq_TabletVisible",
+              "unit": "number"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "banner": [
+    "Cessna Grand Caravan",
+    "208B - Passenger"
+  ]
+}

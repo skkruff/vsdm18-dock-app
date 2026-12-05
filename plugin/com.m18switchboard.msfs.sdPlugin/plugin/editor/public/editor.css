@@ -139,7 +139,7 @@ dialog.browse[open] { display: flex; }
 .test-out { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--good); }
 .slot.drop-replace { outline: 3px dashed #ff8a3d; }
 .live-note.warn, .warn { color: var(--warn); }
-dialog.small-dialog { width: min(480px, 92vw); height: auto; padding: 16px 18px; }
+dialog.small-dialog { width: min(480px, 92vw); height: fit-content; max-height: 85vh; padding: 16px 18px; }
 dialog.small-dialog h3 { margin: 0 0 10px; font-size: 15px; }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .ladder .step { border-left: 3px solid #3a4250; padding: 4px 0 6px 10px; margin: 6px 0 10px; }
@@ -233,3 +233,4 @@ dialog.history-dialog { height: fit-content; max-height: 80vh; width: min(560px,
 
 /* "+ and" conditions (2026-12-05): inside their condition, indented. */
 .and-source { margin: 4px 0 4px 14px; padding-left: 8px; border-left: 2px solid var(--line); }
+.save-choice label.row { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }

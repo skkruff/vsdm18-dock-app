@@ -344,6 +344,7 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
       if (!item.name || !Array.isArray(item.keys) || !item.keys.length) throw new Error('a library item needs a name and keys');
       const lib = store.readLibrary();
       item.id = `user.${Date.now().toString(36)}`;
+      for (const k of item.keys) if (k && k.key) delete k.key.fromLibrary;
       item.category = item.category || 'My keys';
       delete item.shipped;
       lib.items.push(item);
@@ -354,10 +355,13 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
       const lib = store.readLibrary();
       const item = lib.items.find(i => i.id === decodeURIComponent(m[1]));
       if (!item) throw new Error('no such library item');
-      const { name, category, notes } = await readBody(req);
-      const change = { ...(name !== undefined ? { name } : {}), ...(category !== undefined ? { category } : {}), ...(notes !== undefined ? { notes } : {}) };
+      const { name, category, notes, keys } = await readBody(req);
+      // keys: the item's keys replaced (Update the original, user 2026-12-05).
+      if (keys !== undefined && (!Array.isArray(keys) || !keys.length || !keys.every(k => k && k.key && typeof k.dr === 'number' && typeof k.dc === 'number'))) throw new Error('keys must be a list of { dr, dc, key }');
+      if (keys) for (const k of keys) delete k.key.fromLibrary;
+      const change = { ...(name !== undefined ? { name } : {}), ...(category !== undefined ? { category } : {}), ...(notes !== undefined ? { notes } : {}), ...(keys !== undefined ? { keys } : {}) };
       Object.assign(item, change);
-      // A shipped item is refreshed from the plugin on start; the user's renames stay on top.
+      // A shipped item is refreshed from the plugin on start; the user's renames and keys stay on top.
       if (item.shipped) item.userEdits = { ...(item.userEdits || {}), ...change };
       store.writeLibrary(lib);
       return item;

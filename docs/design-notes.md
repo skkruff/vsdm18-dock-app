@@ -144,7 +144,8 @@ scale), since the right pathway may differ per aircraft.
 Collected for the editor visual and quality-of-life pass after Phase 4. Add to it as friction
 shows up.
 - ⓘ help for the remaining key setup intricacies (see "Editor help" above).
-- Editing library items in place ("Update the original" when re-saving keys inserted from it).
+- ~~Editing library items in place ("Update the original" when re-saving keys inserted from it).~~
+  Done 2026-12-05.
 - Keypad layout: once settled, make it the built-in one and lock layout editing again; keep the
   functional settings (preset, title, send pathway) exposed (see "Keypad layout" above).
 - A long inspector: group sections (look, source, press, preview) so they can be folded.

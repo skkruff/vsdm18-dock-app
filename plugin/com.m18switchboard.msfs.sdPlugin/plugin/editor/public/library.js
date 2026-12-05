@@ -20,7 +20,9 @@ function selectionGroup() {
 // profile saving; a switch in the keypad would do nothing).
 const fitsHere = key => (S.page === KP ? key.type === 'keypad' || key.type === 'decor' : key.type !== 'keypad');
 
-function placeGroup(group, anchor, renameFrom, renameTo) {
+// itemId: the library item the keys come from, kept on each key (fromLibrary) so saving it to the
+// library again can update the original (user, 2026-12-05).
+function placeGroup(group, anchor, renameFrom, renameTo, itemId) {
   const [r0, c0] = rc(anchor);
   let placed = 0;
   let unfit = 0;
@@ -30,6 +32,7 @@ function placeGroup(group, anchor, renameFrom, renameTo) {
     if (!fitsHere(g.key)) { unfit++; continue; }
     let key = clone(g.key);
     if (renameFrom) key = renameSource(key, renameFrom, renameTo);
+    if (itemId) key.fromLibrary = itemId;
     keys()[slot] = key;
     placed++;
   }
@@ -229,9 +232,20 @@ function renderLibraryDetail() {
       el('button', { on: { click: () => deleteItem(item) } }, 'Delete')));
 }
 
+// The library item the selected keys were inserted from, if they all came from one and there are
+// as many as it has: saving can then update it instead of adding a new item.
+function originItem(g) {
+  const ids = new Set(g.map(x => x.key.fromLibrary));
+  if (ids.size !== 1) return null;
+  const item = S.library.find(i => i.id === [...ids][0]);
+  return item && item.keys.length === g.length ? item : null;
+}
+
 async function saveToLibrary() {
   const g = selectionGroup();
   if (!g) return status('Select the key(s) to save first', 'bad');
+  const origin = originItem(g);
+  for (const x of g) delete x.key.fromLibrary; // the library's copy does not point at itself
   const first = g[0].key;
   const cats = [...new Set(S.library.map(i => i.category).filter(c => c && c !== GROUPS))].sort();
   const name = el('input', { value: g.length > 1 ? 'My group' : (first.label || first.icon || 'My key').replace(/\n/g, ' ') });
@@ -243,7 +257,21 @@ async function saveToLibrary() {
   if (!cats.length) { cat.value = NEW; }
   const dlg = el('dialog', { class: 'small-dialog' });
   const close = () => { dlg.close(); dlg.remove(); };
+  // Update the original (user, 2026-12-05), or save as a new item.
+  let update = !!origin;
+  const asNew = el('div', {}, field('Name', name), field('Category', cat), field('', newCat));
+  const choice = origin ? el('div', { class: 'save-choice' },
+    el('label', { class: 'row' }, el('input', { type: 'radio', name: 'libSaveMode', checked: true, on: { change: () => { update = true; asNew.hidden = true; } } }), ` Update "${origin.name}"`),
+    el('label', { class: 'row' }, el('input', { type: 'radio', name: 'libSaveMode', on: { change: () => { update = false; asNew.hidden = false; showNew(); name.select(); } } }), ' Save as a new item')) : null;
+  if (origin) asNew.hidden = true;
   const ok = async () => {
+    if (update) {
+      close();
+      await api('PATCH', `/api/library/${encodeURIComponent(origin.id)}`, { keys: g });
+      S.libSel = origin.id;
+      await loadLibrary();
+      return status(`"${origin.name}" updated`, 'good');
+    }
     const category = cat.value === NEW ? newCat.value.trim() : cat.value;
     if (!name.value.trim()) return name.focus();
     if (!category) return newCat.focus();
@@ -256,13 +284,13 @@ async function saveToLibrary() {
     status(`"${name.value.trim()}" saved to ${category}${g.length > 1 ? ' (and Groups)' : ''}`, 'good');
   };
   dlg.append(el('h3', {}, `Save ${g.length > 1 ? `a group of ${g.length} keys` : 'this key'} to the library`),
-    field('Name', name), field('Category', cat), field('', newCat),
+    choice, asNew,
     el('div', { class: 'dialog-buttons' }, el('button', { on: { click: close } }, 'Cancel'), el('button', { class: 'primary', id: 'libSaveOk', on: { click: ok } }, 'Save')));
   dlg.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
   document.body.append(dlg);
   dlg.showModal();
   showNew();
-  name.select();
+  if (!origin) name.select();
 }
 
 async function deleteItem(item) {
@@ -278,7 +306,7 @@ function insertItem(item, anchor) {
     anchor = Math.min(...S.selected);
   }
   const place = (from, to) => {
-    placeGroup(item.keys, anchor, from, to);
+    placeGroup(item.keys, anchor, from, to, item.id);
     S.selected = new Set([anchor]);
     renderInspector();
   };

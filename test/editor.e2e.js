@@ -138,6 +138,30 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(aux['10'].press.step, -1);
     assert.deepStrictEqual(aux['13'].press, { hold: 4, release: 3, repeatMs: 250 }, 'START behaviour carried over');
     assert.ok(aux['11'].valueIcons && aux['11'].valueIcons['3'] === 'magneto_both');
+    // Update the original (user, 2026-12-05): inserted keys remember their item; saving them to the
+    // library again offers to update it instead of adding a new one.
+    assert.strictEqual(aux['11'].fromLibrary, mine.id, 'inserted keys remember their library item');
+    const libCount = library().length;
+    await page.click(slot(11));
+    await page.fill(`#inspector [data-section="look"] .field:has(> span:text-is("Label")) textarea`, 'MAGS NEW');
+    await page.click(slot(10));
+    for (const s of [11, 12, 13]) await page.click(slot(s), { modifiers: ['Control'] });
+    await page.click('#saveToLibrary');
+    assert.ok(await page.isChecked('dialog.small-dialog input[name="libSaveMode"] >> nth=0'), 'Update is the default');
+    assert.strictEqual((await page.textContent('dialog.small-dialog .save-choice label >> nth=0')).trim(), 'Update "My magnetos 2"');
+    await page.click('#libSaveOk');
+    await page.waitForSelector('.status:has-text("updated")');
+    const upd = library().find(i => i.id === mine.id);
+    assert.strictEqual(library().length, libCount, 'no new item');
+    assert.strictEqual(upd.keys.find(k => k.key.label === 'MAGS NEW') !== undefined, true, 'the original has the edit');
+    assert.ok(upd.keys.every(k => k.key.fromLibrary === undefined), 'no self reference in the library');
+    // Save as a new item instead.
+    await page.click('#saveToLibrary');
+    await page.check('dialog.small-dialog input[name="libSaveMode"] >> nth=1');
+    await page.fill('dialog.small-dialog input >> nth=2', 'Magnetos copy');
+    await page.click('#libSaveOk');
+    await page.waitForSelector('.lib-item:has-text("Magnetos copy")');
+    assert.strictEqual(library().length, libCount + 1, 'saved as new');
 
     // Drag a single shipped key from the library onto an empty slot.
     await page.fill('#libSearch', 'BAT (C172');

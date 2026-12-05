@@ -184,7 +184,10 @@ never touches this folder: shipped profiles are copied in only when you don't ha
   reads, its values and what a press does (worked out from the key), your notes, and **Insert** /
   **Delete**. Double-click inserts; drag a face onto the dock picture (dashed outlines show where it
   lands: yellow for empty, orange for a key it replaces). **Save to library** saves the selected
-  keys (several make a group). If the item works one input event the loaded aircraft doesn't have,
+  keys (several make a group). Keys inserted from the library remember their item (`fromLibrary`
+  on the key): saving them again offers **Update "‹item›"** (the default, when the selection is
+  all of that item's keys) or **Save as a new item**. A shipped item updated this way keeps your
+  keys across plugin updates. If the item works one input event the loaded aircraft doesn't have,
   Insert offers this aircraft's equivalent. Deleting a shipped item keeps it deleted; new shipped
   items arrive with updates. The library is `library.json` next to the profiles folder.
 

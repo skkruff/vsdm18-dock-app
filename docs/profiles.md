@@ -31,6 +31,9 @@ not need changing.
 
 Any key type can have a `press` (e.g. a QNH readout that syncs the altimeter when pressed).
 
+`fromLibrary` (2026-12-05, editor bookkeeping): the library item a key was inserted from; the
+plugin ignores it.
+
 Common fields: `type`, `label` (text for generated tiles; `\n` for a second line), `icon` (icon
 library base name, see `icon-index.md`; optional), `read`, `press`.
 

@@ -42,6 +42,13 @@ const after = store.readLibrary().items;
 assert.deepStrictEqual(after.map(i => i.name), ['Old preset', 'Mine', 'My B', 'C']);
 assert.strictEqual(after.find(i => i.id === 'b').keys[0].key.label, 'NEW', 'content refreshed');
 assert.strictEqual(after.find(i => i.id === 'b').category, 'New');
+// A shipped item the user updated in place (2026-12-05) keeps their keys across a redeploy.
+const lib3 = store.readLibrary();
+const mineKeys = [{ dr: 0, dc: 0, key: { type: 'button', label: 'MY EDIT' } }];
+Object.assign(lib3.items.find(i => i.id === 'b'), { keys: mineKeys, userEdits: { name: 'My B', keys: mineKeys } });
+store.writeLibrary(lib3);
+store.seed(shipped);
+assert.strictEqual(store.readLibrary().items.find(i => i.id === 'b').keys[0].key.label, 'MY EDIT', 'the user\'s keys stay');
 ship([{ id: 'c', name: 'C', shipped: true, keys: [] }]);
 store.seed(shipped);
 assert.deepStrictEqual(store.readLibrary().items.map(i => i.name), ['Old preset', 'Mine', 'C'], 'no longer shipped: removed');

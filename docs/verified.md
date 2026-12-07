@@ -58,6 +58,11 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-07, user (sim + dock): A2A Comanche profile complete (4 pages, 51 keys) and the
+  Caravan updated for Black Square's patch (deice override L: vars, starter on its L: var, heading
+  bug keys). Third-party aircraft from three developers (GotFriends Vixxen, Black Square
+  Caravan, A2A Comanche) work through SimConnect alone: input events, simvars and L: vars,
+  K events (with several values), no H: events or WASM module. Backups in my-profiles/.
 - 2026-12-07, user report: the face designer's "y" and "w" labels showed as "and" and "In": the
   browser's automatic translation. The editor page is now marked not for translation
   (translate="no", notranslate meta); not yet seen on the user's PC.

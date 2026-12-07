@@ -111,10 +111,18 @@
               "cycle": [
                 1,
                 0
-              ]
+              ],
+              "var": {
+                "var": "L:var_StarterSwitch",
+                "unit": "number"
+              }
             },
             "hold": {
-              "set": 2
+              "set": 2,
+              "var": {
+                "var": "L:var_StarterSwitch",
+                "unit": "number"
+              }
             }
           },
           "states": {
@@ -123,7 +131,8 @@
             "2": "armed"
           },
           "read": {
-            "input": "ENGINE_STARTER_IGNITION_1"
+            "var": "L:var_StarterSwitch",
+            "unit": "number"
           },
           "sublabels": {
             "0": "START",
@@ -264,14 +273,19 @@
             "cycle": [
               0,
               1
-            ]
+            ],
+            "var": {
+              "var": "L:XMLVAR_InterSep",
+              "unit": "number"
+            }
           },
           "states": {
             "0": "off",
             "1": "on"
           },
           "read": {
-            "input": "HANDLING_INERTSEP"
+            "var": "L:XMLVAR_InterSep",
+            "unit": "number"
           }
         },
         "13": {
@@ -568,13 +582,23 @@
           "type": "switch",
           "label": "W/S\nDEICE",
           "press": {
-            "cycle": [
-              1,
-              0
-            ],
-            "var": {
-              "var": "L:var_WindshieldDeiceSwitch",
-              "unit": "number"
+            "tap": {
+              "cycle": [
+                1,
+                0
+              ],
+              "var": {
+                "var": "L:var_WindshieldDeiceSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "hold": 1,
+              "release": 0,
+              "var": {
+                "var": "L:var_WindshieldDeiceSwitchOverride",
+                "unit": "number"
+              }
             }
           },
           "states": {
@@ -618,13 +642,23 @@
           "type": "switch",
           "label": "PROP\nDEICE",
           "press": {
-            "cycle": [
-              0,
-              1
-            ],
-            "var": {
-              "var": "L:var_PropDeiceSwitch",
-              "unit": "number"
+            "tap": {
+              "cycle": [
+                0,
+                1
+              ],
+              "var": {
+                "var": "L:var_PropDeiceSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "hold": 1,
+              "release": 0,
+              "var": {
+                "var": "L:var_PropDeiceSwitchOverride",
+                "unit": "number"
+              }
             }
           },
           "states": {
@@ -668,13 +702,23 @@
           "type": "readout",
           "label": "BOOT\nPRESS",
           "press": {
-            "cycle": [
-              0,
-              1
-            ],
-            "var": {
-              "var": "L:var_AirframeDeiceSwitch",
-              "unit": "number"
+            "tap": {
+              "cycle": [
+                0,
+                1
+              ],
+              "var": {
+                "var": "L:var_AirframeDeiceSwitch",
+                "unit": "number"
+              }
+            },
+            "hold": {
+              "hold": 1,
+              "release": 0,
+              "var": {
+                "var": "L:var_AirframeDeiceSwitchOverride",
+                "unit": "number"
+              }
             }
           },
           "states": {
@@ -958,7 +1002,7 @@
       }
     },
     {
-      "name": "Radio Stack",
+      "name": "COM & NAV",
       "keys": {
         "0": {
           "type": "readout",
@@ -1386,6 +1430,48 @@
             "unit": "percent"
           },
           "sublabel": "VOL"
+        },
+        "12": {
+          "type": "button",
+          "label": "HDG DEC",
+          "press": {
+            "tap": {
+              "event": "HEADING_BUG_DEC"
+            },
+            "hold": {
+              "event": "HEADING_BUG_DEC",
+              "repeatMs": 40
+            },
+            "holdMs": 200
+          },
+          "icon": "heading_bug_decrease_minus"
+        },
+        "13": {
+          "type": "readout",
+          "label": "HDG BUG",
+          "read": {
+            "var": "AUTOPILOT HEADING LOCK DIR",
+            "unit": "degrees"
+          },
+          "pad": 3,
+          "decimals": 0,
+          "valueFont": "7-Segment Bold",
+          "valueColor": "#ff8040"
+        },
+        "14": {
+          "type": "button",
+          "label": "HDG INC",
+          "press": {
+            "tap": {
+              "event": "HEADING_BUG_INC"
+            },
+            "hold": {
+              "event": "HEADING_BUG_INC",
+              "repeatMs": 40
+            },
+            "holdMs": 200
+          },
+          "icon": "heading_bug_increase_plus"
         }
       }
     },
@@ -2521,8 +2607,8 @@
           "press": {
             "tap": {
               "step": 2,
-              "min": 50,
-              "max": 100,
+              "min": 0,
+              "max": 50,
               "wrap": true,
               "var": {
                 "var": "L:var_CabinTemperatureKnob",
@@ -2530,7 +2616,7 @@
               }
             },
             "hold": {
-              "set": 76,
+              "set": 26,
               "var": {
                 "var": "L:var_CabinTemperatureKnob",
                 "unit": "number"
@@ -2542,7 +2628,8 @@
           "read": {
             "var": "L:var_CabinTemperatureKnob",
             "unit": "number"
-          }
+          },
+          "offset": 50
         },
         "10": {
           "type": "rotary",
@@ -3339,14 +3426,19 @@
             "cycle": [
               0,
               1
-            ]
+            ],
+            "var": {
+              "var": "L:var_IgnitionSwitch",
+              "unit": "number"
+            }
           },
           "states": {
             "0": "none",
             "1": "none"
           },
           "read": {
-            "input": "ENGINE_IGNITION_1"
+            "var": "L:var_IgnitionSwitch",
+            "unit": "number"
           },
           "sublabels": {
             "0": "NORM",

@@ -103,7 +103,7 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     look; a custom face uses a Border layer.
   - **On the key** on switches, buttons and decorative keys: **Separator**, a line under the label
     (dimmed when a PNG icon fills the key or the key has a custom face).
-  - **Value**: decimals / padding, show as, **Convert** (the number shown in other units, e.g.
+  - **Value**: decimals / padding, show as, **Offset** (added first) and **Convert** (the number shown in other units, e.g.
     °F → °C; per-value tables, level bar ends and presses stay in the sim's units), **Unit
     before / after** (e.g. QNH, %, RPM).
   - Step actions: **Wrap**. A dimmer is a Rotary: tap steps, hold repeats a smaller

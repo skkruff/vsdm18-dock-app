@@ -233,6 +233,9 @@ function formatValue(key, value) {
 
 function formatNumber(key, value) {
   if (typeof value !== 'number') return String(value);
+  // Offset (user, 2026-12-07: the Caravan's cabin temperature knob reads 0-50 for 50-100 °F):
+  // added before converting.
+  if (typeof key.offset === 'number') value += key.offset;
   if (key.convert && CONVERSIONS[key.convert]) value = CONVERSIONS[key.convert](value);
   if (key.format === 'duration') return formatDuration(value); // stopwatch: M:SS, H:MM:SS
   if (key.format === 'time') {
@@ -634,14 +637,17 @@ class ProfileEngine {
     };
     const valueFor = L => (L.read
       ? formatValue(L, valueOf(L.read))
-      : formatValue({ ...key, ...pick(L, ['decimals', 'pad', 'format', 'prefix', 'suffix', 'convert']) }, value));
+      : formatValue({ ...key, ...pick(L, ['decimals', 'pad', 'format', 'prefix', 'suffix', 'convert', 'offset']) }, value));
     // A level bar fills by the number itself: the layer's own source, or the key's value.
     const numberFor = L => { const v = L.read ? valueOf(L.read) : value; return v === undefined || v === null || v === '' ? undefined : Number(v); };
     // The number as shown (after Convert), for a live value's colour bands (user, 2026-12-04).
     const shownNumberFor = L => {
-      const n = numberFor(L);
+      let n = numberFor(L);
+      if (n === undefined || Number.isNaN(n)) return n;
+      const off = L.offset ?? (L.read ? undefined : key.offset);
+      if (typeof off === 'number') n += off;
       const c = L.convert || (L.read ? undefined : key.convert);
-      return n === undefined || Number.isNaN(n) || !c || !CONVERSIONS[c] ? n : CONVERSIONS[c](n);
+      return !c || !CONVERSIONS[c] ? n : CONVERSIONS[c](n);
     };
     // A state bar with its own source (user, 2026-12-05): its look per value of that source, else
     // otherwise; clear while the value is not known.

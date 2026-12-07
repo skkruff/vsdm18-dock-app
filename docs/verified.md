@@ -58,6 +58,10 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-07, unit + editor tests only: Offset on shown values (added before Convert), for the
+  Caravan's cabin temperature knob, which after an update reads 0-50 for 50-100 °F (user report).
+  The user got the A2A Comanche magneto steppers working with MAGNETO1_INCR / DECR; stepping a
+  value through a sim event ("Acts on: sim event") is pinned for later.
 - 2026-12-05, unit + editor tests: the user's keypad layout (their keypad.json) is the built-in
   one: 1 2 3 typed ENT / 4 5 6 title CANCEL / 7 8 9 0 DEL.
 - 2026-12-05, code review of everything since the 2026-11-17 review (sim layer, engine,

@@ -575,6 +575,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.fill(`${fld('preview', 'Preview')} input`, '70');
     await page.waitForFunction(() => /aria-label="21"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)));
     assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].convert), 'f-c');
+    // Offset (user, 2026-12-07): added first; 20 + 50 = 70 °F = 21 °C.
+    await page.fill(`${fld('look', 'Offset')} input`, '50');
+    await page.fill(`${fld('preview', 'Preview')} input`, '20');
+    await page.waitForFunction(() => /aria-label="21"/.test(decodeURIComponent(document.querySelector('.slot[data-slot="14"] img').src)));
+    assert.strictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[14].offset), 50);
     // State bar layer with its own source (user, 2026-12-05).
     await page.click('#inspector button:has-text("Custom face")');
     await page.click('#inspector button:has-text("+ State bar")');

@@ -170,6 +170,7 @@ function validate(profile, file) {
       if (key.press) errors.push(...pressProblems(key.press, key).map(m => `${where}: ${m}`));
       for (const L of [key, ...[key.face, ...Object.values(key.valueFaces || {}), ...Object.values(key.logicFaces || {})].filter(Boolean).flatMap(f => f.layers || [])]) {
         if (L === key && key.levelShow !== undefined && !['fill', 'position'].includes(key.levelShow)) errors.push(`${where}: level bar show must be fill or position`);
+        if (L.offset !== undefined && typeof L.offset !== 'number') errors.push(`${where}: offset must be a number`);
         if (L.convert !== undefined && !CONVERSIONS[L.convert]) errors.push(`${where}: unknown conversion "${L.convert}" (one of ${Object.keys(CONVERSIONS).join(', ')})`);
       }
       // Press by state (user, 2026-12-01): cases { when: [{ read, is }], press }, else key.press.

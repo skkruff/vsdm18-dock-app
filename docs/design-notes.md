@@ -157,5 +157,8 @@ shows up.
   when another need for a wait turns up.
 - ~~Press by state (idea, 2026-11-03): a press that does something different depending on a sim
   state.~~ Built 2026-12-01 (Function, By state) for the Caravan's AP UP / DN.
+- Step / cycle / set acting on a sim event (pinned by the user, 2026-12-07): "Acts on: Sim event"
+  sends the next value as the event's value (A2A's MAGNETO1_SET style). MAGNETO1_INCR / DECR
+  covered the Comanche's magnetos for now.
 - "Press these in order" actions (G1000 softkey sequences, e.g. XPDR then ALT).
 - Visual consistency: spacing, control sizes, dialogs, the dock picture's selection and drop marks.

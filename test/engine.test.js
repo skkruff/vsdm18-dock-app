@@ -565,6 +565,10 @@ const text = uri => decodeURIComponent(uri);
   assert.strictEqual(formatValue({ convert: 'f-c' }, 32.4), '0', 'no "-0"');
   assert.strictEqual(formatValue({ convert: 'inhg-hpa' }, 29.92), '1013');
   assert.strictEqual(formatValue({ convert: 'f-c', text: { 100: 'HOT' } }, 100), 'HOT');
+  // Offset (user, 2026-12-07): added before converting (a knob reading 0-50 for 50-100 °F).
+  assert.strictEqual(formatValue({ offset: 50, convert: 'f-c', suffix: '°C' }, 0), '10°C');
+  assert.strictEqual(formatValue({ offset: 50, convert: 'f-c', suffix: '°C' }, 50), '38°C');
+  assert.strictEqual(formatValue({ offset: 50 }, 26), '76', 'on its own too');
   {
     const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'readout', read: { var: 'X', unit: 'number' }, convert: 'f-k' } } }] }, 'x'), /unknown conversion "f-k"/);

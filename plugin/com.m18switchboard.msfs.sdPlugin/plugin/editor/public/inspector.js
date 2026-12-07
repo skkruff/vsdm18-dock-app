@@ -59,7 +59,8 @@ const HELP = {
   simPaused: 'Whether the sim is paused: 1 in any pause (the pause key, active pause, the menu), else 0. The sim tells '
     + 'the plugin only when this changes, so after the plugin connects the key shows clear (unknown) until the first '
     + 'pause or unpause. MSFS has no event for active pause: use a keyboard shortcut to work it.',
-  convert: 'Changes only the number shown, e.g. a knob the aircraft reads in °F shown in °C. Decimals apply after converting; '
+  convert: 'Changes only the number shown, e.g. a knob the aircraft reads in °F shown in °C. Offset is added first (a knob '
+    + 'reading 0-50 for 50-100 °F: Offset 50, Convert °F → °C). Decimals apply after converting; '
     + 'type the unit under Unit after. Per value texts, state logic, the level bar\'s Empty at / Full at and presses keep the '
     + 'sim\'s own value and units. (A standard simvar can often be read in the unit wanted instead: set its Unit to celsius.)',
   keyFont: 'Any font for this key\'s text. 7-Segment and 14-Segment look like the displays of autopilots, radios and '

@@ -243,6 +243,7 @@ function faceDesigner(key, slot) {
         ...['prefix', 'suffix'].map(k => el('label', { class: 'mini' }, k === 'prefix' ? 'unit before' : 'unit after',
           input(L[k], v => { if (v) L[k] = v; else delete L[k]; update(); }, { placeholder: L.read ? '' : key[k] || '', style: 'width:70px' }))),
         el('label', { class: 'mini' }, 'show as', select_([['', 'number'], ['time', 'HH:MM']], L.format || '', v => { if (v) L.format = v; else delete L.format; update(); })),
+        el('label', { class: 'mini' }, 'offset', input(L.offset, v => { if (v === '' || isNaN(Number(v))) delete L.offset; else L.offset = Number(v); update(); }, { type: 'number', step: 'any', placeholder: '0', style: 'width:70px' })),
         el('label', { class: 'mini' }, 'convert', select_(CONVERT_NAMES, L.convert || '', v => { if (v) L.convert = v; else delete L.convert; update(); })));
       // Each value layer can show its own source, so one key can show several live values.
       const own = !!L.read;

@@ -682,6 +682,26 @@ const text = uri => decodeURIComponent(uri);
     assert.match(face, /fill="#111111"\/><path aria-label="ROL"/, 'face text layer with its own font and unlit segments');
   }
 
+  // Fractional steps keep their fractions; a step never starts from another variable's value
+  // (user report 2026-12-07: a 0.2778 step on a 0-100 heading bug input event, the key showing
+  // the heading in degrees).
+  {
+    const simF = new FakeSim({ BUG: 24.67 });
+    const prof = { id: 'f', fallback: true, pages: [{ name: 'P', keys: {
+      0: { type: 'button', read: { var: 'HDG', unit: 'degrees' }, press: { step: 0.2778, min: 0, max: 100, wrap: true, input: 'BUG' } },
+    } }] };
+    const eF = new ProfileEngine({ redrawMs: 0, sim: simF, display: { image() {}, title() {}, alert() {} }, profiles: [prof], renderer: new Renderer(null), announceMs: 1, announceAircraftMs: 1 });
+    eF.start(); simF.emit('connected'); simF.emit('aircraft', { title: 'X', atcModel: '', path: 'x' });
+    await tick(); await tick();
+    simF.simvar('HDG', 88.8);
+    eF.watches.get('input:BUG').value = undefined; // not reported yet
+    eF.keyDown(0); eF.keyUp(0);
+    assert.strictEqual(simF.sets.length, 0, 'not stepped from the heading in degrees');
+    simF.input('BUG', 24.67);
+    eF.keyDown(0); eF.keyUp(0);
+    assert.deepStrictEqual(simF.sets.pop(), ['BUG', 24.9478], 'fraction kept: 24.67 + 0.2778');
+  }
+
   // Dimmers (user, 2026-10-30): cycle from a value not in the list, step with wrap, tap vs hold-to-ramp.
   {
     const sim4 = new FakeSim({ DIM: 37, DIM2: 100, DIM3: 50 });

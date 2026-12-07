@@ -58,6 +58,13 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-07, user (sim, Caravan) with VarDetect: B:INSTRUMENT_HEADING_BUG reports the bug as a
+  percentage of a turn (heading = value x 3.6; about 0.2808 per click). Writing it from the dock
+  moved the bug, but to about a tenth of the value written (92.28 -> 9.3, 9.28 -> 1.0), snapped
+  to the knob's steps: the aircraft takes writes on another scale. HEADING_BUG_INC / DEC work and
+  stay. Plugin fixes from the same test (unit tests): steps no longer round their starting value
+  to a whole number (a 0.2778 step was lost), and a step on a watched target that has not
+  reported yet does nothing rather than start from the key's own value in other units.
 - 2026-12-07, user (sim + dock): Offset works on the Caravan's TEMP TARGET key (Offset 50, Convert
   °F to °C); the CABIN TEMP readout is unchanged by the update. Since the update, the 3D generator
   switch also moves when the dock writes L:var_GeneratorSwitch (it did not before, 2026-12-05).

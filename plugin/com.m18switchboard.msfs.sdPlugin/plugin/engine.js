@@ -970,9 +970,12 @@ class ProfileEngine {
       return this.dockVars.press(a.timer, a.action || 'toggle');
     }
     const target = actionTarget(key, a);
-    // The value to cycle or step from: the target's own, when it is watched, else the key's.
+    // The value to cycle or step from: the target's own when it is watched, else the key's. Not
+    // the key's when the target is watched but has not reported yet: that may be another
+    // variable in other units (user report 2026-12-07: a heading bug input event, 0-100, stepped
+    // from the key's heading in degrees).
     const own = target && this.watches.get(sourceKey(target));
-    const current = own && own.value !== undefined ? own.value : key.read ? this.watches.get(sourceKey(key.read))?.value : undefined;
+    const current = own ? own.value : key.read ? this.watches.get(sourceKey(key.read))?.value : undefined;
     let value;
     if (a.event) {
       // On release (user, 2026-11-25): e.g. SET_STARTER1_HELD 1 while held, 0 when let go.
@@ -986,8 +989,10 @@ class ProfileEngine {
       value = nextInCycle(a.cycle, current);
     } else if (a.step !== undefined) {
       if (current === undefined) throw new Error('no current value to step from');
-      const now = Math.round(current);
-      value = now + a.step;
+      // Float noise from the sim (1.0000001) cleared, fractions kept (user report 2026-12-07:
+      // whole-number rounding broke a step of 0.2778).
+      const now = Math.round(Number(current) * 1e6) / 1e6;
+      value = Math.round((now + a.step) * 1e6) / 1e6;
       if (a.min !== undefined) value = Math.max(a.min, value);
       if (a.max !== undefined) value = Math.min(a.max, value);
       if (value === now) {

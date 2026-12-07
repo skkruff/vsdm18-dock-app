@@ -58,6 +58,9 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-07, user report: the face designer's "y" and "w" labels showed as "and" and "In": the
+  browser's automatic translation. The editor page is now marked not for translation
+  (translate="no", notranslate meta); not yet seen on the user's PC.
 - 2026-12-07, user (sim, Caravan) with VarDetect: B:INSTRUMENT_HEADING_BUG reports the bug as a
   percentage of a turn (heading = value x 3.6; about 0.2808 per click). Writing it from the dock
   moved the bug, but to about a tenth of the value written (92.28 -> 9.3, 9.28 -> 1.0), snapped

@@ -58,7 +58,10 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
-- 2026-12-07, unit + editor tests only: Offset on shown values (added before Convert), for the
+- 2026-12-07, user (sim + dock): Offset works on the Caravan's TEMP TARGET key (Offset 50, Convert
+  °F to °C); the CABIN TEMP readout is unchanged by the update. Since the update, the 3D generator
+  switch also moves when the dock writes L:var_GeneratorSwitch (it did not before, 2026-12-05).
+- 2026-12-07, unit + editor tests: Offset on shown values (added before Convert), for the
   Caravan's cabin temperature knob, which after an update reads 0-50 for 50-100 °F (user report).
   The user got the A2A Comanche magneto steppers working with MAGNETO1_INCR / DECR; stepping a
   value through a sim event ("Acts on: sim event") is pinned for later.

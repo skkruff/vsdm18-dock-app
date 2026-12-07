@@ -46,8 +46,9 @@ no airliners, so no PMDG / Fenix style SDK events needed. 2026-12-05: the Carava
 complete (user's Documents folder). 2026-12-07: A2A Comanche complete too: third-party aircraft
 from three developers (GotFriends, Black Square, A2A) on SimConnect alone. Stay with SimConnect
 (no H: events, no WASM backend) unless something functional needs it (user, 2026-12-05).
-Next (user): finish the Vixxen layout, then a more complex aircraft (Black Square Caravan or Baron),
-then Phase 4b leftovers (`docs/design-notes.md`) and Phase 5 per `DESIGN_BRIEF.md`.
+Status 2026-12-07: all phases of `DESIGN_BRIEF.md` done; the user adds aircraft in the editor as
+they fly them. Pinned, not needed so far (user, 2026-12-07): stepping a value through a sim event,
+and the Wait step (`docs/design-notes.md`).
 
 ## Editor wording (user, 2026-11-17)
 

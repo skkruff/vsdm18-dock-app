@@ -58,6 +58,11 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-07, user (sim + dock), shown working by the finished Caravan and Comanche profiles:
+  face State bar layers with their own source (Comanche GPSS key), colour bands on live values
+  (Caravan cabin temperature), level bar Show position (Caravan air levers), Convert and Offset,
+  segment fonts, press by state. Still only in tests: keypad lock, library update in place,
+  "+ and", the 2026-12-05 review fixes, fractional steps, the editor's notranslate.
 - 2026-12-07, user (sim + dock): A2A Comanche profile complete (4 pages, 51 keys) and the
   Caravan updated for Black Square's patch (deice override L: vars, starter on its L: var, heading
   bug keys). Third-party aircraft from three developers (GotFriends Vixxen, Black Square

@@ -85,6 +85,8 @@ function actionProblems(action, key) {
     out.push('cycle/step/hold/set need something to act on: an input event (read.input or press.input) or a simvar (press.var)');
   }
   if (a.repeatMs !== undefined && !(a.repeatMs >= 20)) out.push('repeat must be at least every 20 ms');
+  // Wait (user, 2026-12-15): between actions of a list, up to a minute.
+  if (a.wait !== undefined && !(typeof a.wait === 'number' && a.wait >= 0 && a.wait <= 60000)) out.push('wait must be 0 to 60000 ms');
   if (a.scale !== undefined && !(typeof a.scale === 'number' && a.scale > 0)) out.push('"sends ×" must be a number above 0');
   return out;
 }

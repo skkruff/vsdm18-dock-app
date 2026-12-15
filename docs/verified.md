@@ -58,6 +58,8 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-15, unit + editor tests only: Wait action in action lists (the rest runs later; still
+  after a page change, dropped on an aircraft change, MSFS closing or a preview).
 - 2026-12-15, user report + browser check: Ctrl+C / Ctrl+V (and Ctrl+S) did nothing with Caps Lock
   on: the browser reports the letter as "C", and the shortcuts checked for "c". Letters are now
   compared in either case (Undo / Redo already were); checked in Chromium with a capital C / V.

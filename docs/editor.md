@@ -139,6 +139,9 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     while that starting press is untouched). Choices: toggle / cycle, step (min / max, wrap), set, hold a position while pressed
     (spring-loaded, with release value and repeat), a sim event, a keyboard shortcut, a keypad or
     a stopwatch control. **+ then** adds another action done after it (e.g. two softkeys).
+    **Wait** (an action, 2026-12-15) makes the actions after it run that many ms later, e.g. a
+    momentary switch: set 1, Wait 3000, set 0. They still run after a page change; if the
+    aircraft changes or MSFS closes they are dropped.
     **Hold action**: a tap and a hold do different things. A tap acts when you let
     go before the hold time (400 ms unless changed, "Hold time (ms)"); the hold acts at the hold
     time, so the two never both happen. A hold action can repeat while held. Without a hold

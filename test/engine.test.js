@@ -702,6 +702,36 @@ const text = uri => decodeURIComponent(uri);
     assert.deepStrictEqual(simF.sets.pop(), ['BUG', 24.9478], 'fraction kept: 24.67 + 0.2778');
   }
 
+  // Wait step (user, 2026-12-15): a momentary switch as set 1, wait, set 0. The rest runs after a
+  // page change; it is dropped when the aircraft changes.
+  {
+    const simW = new FakeSim({});
+    const V = { var: 'L:Mom', unit: 'number' };
+    const press = [{ set: 1, var: V }, { wait: 60 }, { set: 0, var: V }];
+    const prof = { id: 'w', fallback: true, pages: [{ name: 'A', keys: { 0: { type: 'button', label: 'M', press } } }, { name: 'B', keys: {} }] };
+    const eW = new ProfileEngine({ redrawMs: 0, sim: simW, display: { image() {}, title() {}, alert() {} }, profiles: [prof], renderer: new Renderer(null), announceMs: 1, announceAircraftMs: 1 });
+    eW.start(); simW.emit('connected'); simW.emit('aircraft', { title: 'X', atcModel: '', path: 'x' });
+    await tick(); await tick();
+    eW.keyDown(0); eW.keyUp(0);
+    assert.deepStrictEqual(simW.varSets, [['L:Mom', 1]], 'first action at once');
+    await new Promise(r => setTimeout(r, 90));
+    assert.deepStrictEqual(simW.varSets.slice(-1), [['L:Mom', 0]], 'the rest after the wait');
+    simW.varSets.length = 0;
+    eW.keyDown(0); eW.keyUp(0);
+    eW.setPage(1);
+    await new Promise(r => setTimeout(r, 90));
+    assert.deepStrictEqual(simW.varSets, [['L:Mom', 1], ['L:Mom', 0]], 'a page change does not leave it set');
+    await eW.setPage(0);
+    await new Promise(r => setTimeout(r, 20)); // the page announcement goes first
+    simW.varSets.length = 0;
+    eW.keyDown(0); eW.keyUp(0);
+    simW.emit('aircraft', { title: 'Y', atcModel: '', path: 'y' });
+    await new Promise(r => setTimeout(r, 90));
+    assert.deepStrictEqual(simW.varSets, [['L:Mom', 1]], 'dropped when the aircraft changes');
+    const { validate } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', press: [{ set: 1, var: V }, { wait: 90000 }] } } }] }, 'x'), /wait must be 0 to 60000/);
+  }
+
   // Dimmers (user, 2026-10-30): cycle from a value not in the list, step with wrap, tap vs hold-to-ramp.
   {
     const sim4 = new FakeSim({ DIM: 37, DIM2: 100, DIM3: 50 });

@@ -279,6 +279,9 @@ class ProfileEngine {
     this.status = 'offline'; // offline | loading | ready
     this.profile = null;
     this.pageIndex = 0;
+    // Bumps when the aircraft changes or the sim goes: actions still waiting (a Wait step) belong
+    // to the aircraft they were pressed for and are dropped then (not on a page change).
+    this.flight = 0;
     this.watches = new Map(); // sourceKey -> { src, value, error, unsub }
     // Sim states the plugin keeps itself ({ sim: 'paused' } sources): unknown until the sim reports
     // one (Pause_EX1 comes only on a change, not on connecting).
@@ -302,6 +305,7 @@ class ProfileEngine {
       this._unwatchAll();
       this._stopHolds();
       this.profile = null;
+      this.flight++;
       this.status = 'offline';
       this._clearScene();
       this._sway();
@@ -328,6 +332,7 @@ class ProfileEngine {
   async setAircraft(aircraft) {
     const profile = matchProfile(this.profiles, aircraft);
     this.log('aircraft', { ...aircraft, profile: profile ? profile.id : null });
+    this.flight++;
     this.profile = profile;
     this.pageIndex = 0;
     await this._showPage({ aircraft: true });
@@ -781,7 +786,8 @@ class ProfileEngine {
 
   // An action, or a list of actions done in order.
   _runAction(slot, key, action) {
-    if (Array.isArray(action)) { for (const a of action) this._runAction(slot, key, a); return; }
+    if (Array.isArray(action)) return this._runList(slot, key, action, 0);
+    if (action.wait !== undefined) return; // a Wait on its own: nothing after it
     if (action.keypad) { this._openKeypad(key, action.keypad); this.swallowed.add(slot); return; }
     if (action.keys) {
       if (!this.keyboard) throw new Error('no keyboard');
@@ -790,6 +796,27 @@ class ProfileEngine {
       return;
     }
     this._act(key, action, 'down');
+  }
+
+  // A list of actions from index i. A Wait step (user, 2026-12-15: momentary switches, e.g. set 1,
+  // wait 3000 ms, set 0) runs the rest later. The rest still runs after a page change, so a
+  // momentary position is never left set; it is dropped if the aircraft changes or the sim goes,
+  // or while a preview shows.
+  _runList(slot, key, list, i) {
+    for (; i < list.length; i++) {
+      const a = list[i];
+      if (a && a.wait !== undefined) {
+        const flight = this.flight;
+        const next = i + 1;
+        if (next >= list.length) return;
+        setTimeout(() => {
+          if (flight !== this.flight || this.status === 'offline' || this.preview) return this.log('wait dropped', { slot });
+          try { this._runList(slot, key, list, next); } catch (e) { this.log('press failed', { slot, error: e.message }); this.display.alert(slot); }
+        }, Math.max(0, Number(a.wait) || 0));
+        return;
+      }
+      this._runAction(slot, key, a);
+    }
   }
 
   // A hold action, at holdMs. With repeatMs it repeats while the key is held: a repeated step is

@@ -47,8 +47,8 @@ complete (user's Documents folder). 2026-12-07: A2A Comanche complete too: third
 from three developers (GotFriends, Black Square, A2A) on SimConnect alone. Stay with SimConnect
 (no H: events, no WASM backend) unless something functional needs it (user, 2026-12-05).
 Status 2026-12-07: all phases of `DESIGN_BRIEF.md` done; the user adds aircraft in the editor as
-they fly them. Pinned, not needed so far (user, 2026-12-07): stepping a value through a sim event,
-and the Wait step (`docs/design-notes.md`).
+they fly them. Pinned, not needed so far (user, 2026-12-07): stepping a value through a sim event
+(`docs/design-notes.md`). The Wait step was built 2026-12-15 (momentary switches).
 
 ## Editor wording (user, 2026-11-17)
 

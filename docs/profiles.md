@@ -188,6 +188,11 @@ The key never changes on press; it changes when the sim reports the new value.
 
 **Lists**: `[ action, action ]` does each in order on one press (e.g. two softkeys).
 
+**Wait** (2026-12-15): `{ "wait": 3000 }` in a list (0-60000 ms): the actions after it run that
+much later, e.g. `[{ "set": 1, "var": … }, { "wait": 3000 }, { "set": 0, "var": … }]`. The rest
+still runs after a page change (a momentary position is not left set); it is dropped when the
+aircraft changes, MSFS closes or a preview shows.
+
 **Tap / hold**: `{ "tap": <action or list>, "hold": <action or list>, "holdMs": 400 }`. The tap
 acts on release before `holdMs` (default 400); the hold acts once `holdMs` is reached, and the tap
 then doesn't. Without `tap`, a short press does nothing. A hold action with `repeatMs` repeats

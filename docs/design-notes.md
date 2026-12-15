@@ -151,7 +151,8 @@ shows up.
   functional settings (preset, title, send pathway) exposed (see "Keypad layout" above).
 - A long inspector: group sections (look, source, press, preview) so they can be folded.
 - ~~Dimmers: a level bar on the key (width follows the value).~~ Done 2026-11-03: Level bar face layer.
-- Wait step in action lists (idea, 2026-11-25; on hold): "+ then Wait N ms" between actions.
+- ~~Wait step in action lists~~ Built 2026-12-15 (the user's momentary switches). Original note
+  (idea, 2026-11-25; on hold): "+ then Wait N ms" between actions.
   Would mimic the Vixxen's self-resetting START POWER switch (set 1, wait ~3 s, set 0) and suit
   press sequences. The user would rather not approximate aircraft code for one switch: revisit
   when another need for a wait turns up.

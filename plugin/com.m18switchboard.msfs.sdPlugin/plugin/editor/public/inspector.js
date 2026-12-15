@@ -63,6 +63,9 @@ const HELP = {
     + 'reading 0-50 for 50-100 °F: Offset 50, Convert °F → °C). Decimals apply after converting; '
     + 'type the unit under Unit after. Per value texts, state logic, the level bar\'s Empty at / Full at and presses keep the '
     + 'sim\'s own value and units. (A standard simvar can often be read in the unit wanted instead: set its Unit to celsius.)',
+  wait: 'Pauses an action list: the actions after it ("+ then") run this many milliseconds later. For momentary '
+    + 'switches the aircraft does not spring back itself: set 1, Wait 3000, set 0. If you change page meanwhile the rest '
+    + 'still runs (so the switch is not left on); if the aircraft changes or MSFS closes, it is dropped.',
   keyFont: 'Any font for this key\'s text. 7-Segment and 14-Segment look like the displays of autopilots, radios and '
     + 'engine gauges (14-Segment also has every letter; 7-Segment draws the few it lacks, like the comma, in the default font). '
     + 'Sizes give the same letter height in every font. Unlit segments draws the segments that are off, dim, behind the text.',

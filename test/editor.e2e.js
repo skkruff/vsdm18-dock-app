@@ -788,6 +788,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.waitForSelector('#inspector p:has-text("The keypad layout is locked")');
     await page.click('.tab:nth-child(2)');
 
+    // Wait (user, 2026-12-15): an action in a "+ then" list; the rest runs later.
+    await page.click(slot(8));
+    await page.click('#inspector details:has(textarea.json) summary');
+    await page.fill('#inspector textarea.json', JSON.stringify({ type: 'button', label: 'MOM', press: [{ event: 'A' }, { event: 'B' }] }));
+    await page.click('#inspector button:has-text("Apply JSON")');
+    await page.selectOption(`${sec('press')} .action-item >> nth=1 >> .field:has(> span:text-is("Action")) select`, 'wait');
+    await page.fill(`${sec('press')} .action-item >> nth=1 >> .field:has(> span:text-is("Wait (ms)")) input`, '3000');
+    await page.keyboard.press('Tab');
+    assert.deepStrictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[8].press), [{ event: 'A' }, { wait: 3000 }]);
+
     // Save rules per type (user schema): a switch with nothing to do when pressed is refused,
     // with the reason, and the file is untouched.
     await page.click(slot(8));

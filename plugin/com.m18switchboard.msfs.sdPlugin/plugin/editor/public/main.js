@@ -47,14 +47,16 @@ async function init() {
   $('#iconNone').addEventListener('click', () => { $('#iconDialog').close(); pickCallback(null); });
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); return; }
+    // Letters in either case: with Caps Lock on the browser reports Ctrl+C as "C" (user report
+    // 2026-12-15: copy and paste did nothing).
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); save(); return; }
     // In a text field Ctrl+Z undoes typing there, as usual; elsewhere it undoes edits.
     if (typing) return;
-    const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && ((k === 'z' && e.shiftKey) || k === 'y')) { e.preventDefault(); redo(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'c') copySel();
-    else if ((e.ctrlKey || e.metaKey) && e.key === 'v') paste();
+    if ((e.ctrlKey || e.metaKey) && k === 'c' && !e.shiftKey) copySel();
+    else if ((e.ctrlKey || e.metaKey) && k === 'v' && !e.shiftKey) paste();
     else if (e.key === 'Delete' || e.key === 'Backspace') deleteSel();
   });
   window.addEventListener('beforeunload', e => { if (S.dirty || S.kpDirty) { e.preventDefault(); e.returnValue = ''; } });

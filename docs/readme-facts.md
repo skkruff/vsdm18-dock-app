@@ -153,6 +153,10 @@ Patterns found:
 ### 6. Limits
 
 - SimConnect only: no H: events, no WASM module (KAP140 buttons via K events instead; button animations not reachable)
+- B: (input events): values yes (read, watch, write: toggle / cycle / step / set); their named
+  actions (`B:..._Inc`, `_Dec`, `_Toggle`, `_Push`) no: those need calculator code (WASM), like H:
+  events. When writing the value misbehaves (Caravan heading bug), use a standard K event or the
+  aircraft's L: var
 - M18 reports one key at a time: no two-key combinations
 - dead ends: XCub VS selector wheel; Black Square heading bug input event
 - writing a simvar only sticks where the sim allows it ([settable] in Browse)

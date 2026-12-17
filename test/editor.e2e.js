@@ -823,6 +823,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.fill(`${sec('press')} .action-item >> nth=1 >> .field:has(> span:text-is("Wait (ms)")) input`, '3000');
     await page.keyboard.press('Tab');
     assert.deepStrictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[8].press), [{ event: 'A' }, { wait: 3000 }]);
+    // Run code (user, 2026-12-17): an H: event by its bare name, sent now through MobiFlight.
+    await page.selectOption(`${sec('press')} .action-item >> nth=0 >> .field:has(> span:text-is("Action")) select`, 'code');
+    await page.fill(`${sec('press')} .action-item >> nth=0 >> .field:has(> span:text-is("Code")) input`, 'H:kas297b_VsButton');
+    await page.click(`${sec('press')} .action-item >> nth=0 >> button:has-text("Send now")`);
+    await page.waitForSelector('.status:has-text("Ran (>H:kas297b_VsButton)")');
+    assert.deepStrictEqual(h.sim.codes.slice(-1), ['(>H:kas297b_VsButton)']);
+    assert.deepStrictEqual(await page.evaluate(() => S.profile.pages[S.page].keys[8].press[0]), { code: 'H:kas297b_VsButton' });
 
     // Save rules per type (user schema): a switch with nothing to do when pressed is refused,
     // with the reason, and the file is untouched.

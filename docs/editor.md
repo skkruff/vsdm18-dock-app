@@ -142,6 +142,9 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     source; back to an input event source takes them back. A target set by hand stays. Choices: toggle / cycle, step (min / max, wrap), set, hold a position while pressed
     (spring-loaded, with release value and repeat), a sim event, a keyboard shortcut, a keypad or
     a stopwatch control. **+ then** adds another action done after it (e.g. two softkeys).
+    **Run code (H: event)** (2026-12-17): an H: event by the name the manual gives
+    (`H:kas297b_VsButton`) or other calculator code, through MobiFlight's free WASM module;
+    **Send now** runs it and says if the module is missing.
     **Wait** (an action, 2026-12-15) makes the actions after it run that many ms later, e.g. a
     momentary switch: set 1, Wait 3000, set 0. They still run after a page change; if the
     aircraft changes or MSFS closes they are dropped.

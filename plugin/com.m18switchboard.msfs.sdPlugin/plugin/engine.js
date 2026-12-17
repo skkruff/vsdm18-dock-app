@@ -5,7 +5,7 @@
 //
 // Slots: 0-14 are the LCD keys (top-left first), 15-17 the round buttons (page prev / main /
 // next). display is { image(slot, uri), title(slot, text), alert(slot) }.
-const { matchProfile, isTapHold, CONVERSIONS } = require('./profiles');
+const { matchProfile, isTapHold, CONVERSIONS, codeOf } = require('./profiles');
 const { tiles, withKeyLook } = require('./render');
 const { DockVars, formatDuration } = require('./dockvars');
 const kp = require('./keypad');
@@ -789,6 +789,15 @@ class ProfileEngine {
     if (Array.isArray(action)) return this._runList(slot, key, action, 0);
     if (action.wait !== undefined) return; // a Wait on its own: nothing after it
     if (action.keypad) { this._openKeypad(key, action.keypad); this.swallowed.add(slot); return; }
+    // Calculator code through MobiFlight's WASM module (H: events; user, 2026-12-17). Answered
+    // later, so a failure (no module) is reported here.
+    if (action.code !== undefined) {
+      const code = codeOf(action.code);
+      if (!this.sim.runCode) throw new Error('running code is not available');
+      this.log('press', { code });
+      Promise.resolve(this.sim.runCode(code)).catch(e => { this.log('press failed', { slot, code, error: e.message }); this.display.alert(slot); });
+      return;
+    }
     if (action.keys) {
       if (!this.keyboard) throw new Error('no keyboard');
       this.keyboard.tap(action.keys, { focus: action.focus !== false });

@@ -169,6 +169,7 @@ function actionText(key, a) {
   if (a.keypad !== undefined) return `keypad ${typeof a.keypad === 'string' ? a.keypad : a.keypad.preset || a.keypad.title || '(own)'}`;
   if (a.timer !== undefined) return `stopwatch ${a.timer}: ${a.action || 'toggle'}`;
   if (a.wait !== undefined) return `wait ${a.wait} ms`;
+  if (a.code !== undefined) return `code ${a.code}`;
   if (a.keys !== undefined) return `keys ${a.keys}${a.whileHeld ? ' (held)' : ''}`;
   const list = v => (Array.isArray(v) ? v.join(', ') : v);
   if (a.event !== undefined) return `${a.event}${a.toggleValue ? ' 1/0' : a.value !== undefined ? ` = ${list(a.value)}` : ''}${a.release !== undefined ? `, ${list(a.release)} on release` : ''}`;

@@ -732,6 +732,32 @@ const text = uri => decodeURIComponent(uri);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', press: [{ set: 1, var: V }, { wait: 90000 }] } } }] }, 'x'), /wait must be 0 to 60000/);
   }
 
+  // Run code (user, 2026-12-17): H: events through MobiFlight; a bare H:name is wrapped; without
+  // the module the key shows the alert.
+  {
+    const simC = new FakeSim({});
+    const alerts = [];
+    const prof = { id: 'c', fallback: true, pages: [{ name: 'P', keys: {
+      0: { type: 'button', label: 'VS', press: { code: 'H:kas297b_VsButton' } },
+      1: { type: 'button', label: 'RAW', press: [{ code: '1 (>B:KNOB_Inc)' }, { event: 'X' }] },
+    } }] };
+    const eC = new ProfileEngine({ redrawMs: 0, sim: simC, display: { image() {}, title() {}, alert: s => alerts.push(s) }, profiles: [prof], renderer: new Renderer(null), announceMs: 1, announceAircraftMs: 1 });
+    eC.start(); simC.emit('connected'); simC.emit('aircraft', { title: 'X', atcModel: '', path: 'x' });
+    await tick(); await tick();
+    eC.keyDown(0); eC.keyUp(0);
+    eC.keyDown(1); eC.keyUp(1);
+    assert.deepStrictEqual(simC.codes, ['(>H:kas297b_VsButton)', '1 (>B:KNOB_Inc)']);
+    assert.strictEqual(simC.sent.pop().event, 'X', 'in a list with other actions');
+    simC.noModule = true;
+    eC.keyDown(0); eC.keyUp(0);
+    await tick();
+    assert.deepStrictEqual(alerts, [0], 'no module: the key alerts');
+    const { validate, codeOf } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    assert.strictEqual(codeOf(' B:AS1000_PFD_SOFTKEY_1_Push '), '(>B:AS1000_PFD_SOFTKEY_1_Push)');
+    assert.strictEqual(codeOf('(>H:x) (>H:y)'), '(>H:x) (>H:y)', 'code as is');
+    assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', press: { code: ' ' } } } }] }, 'x'), /"Run code" needs the code/);
+  }
+
   // Dimmers (user, 2026-10-30): cycle from a value not in the list, step with wrap, tap vs hold-to-ramp.
   {
     const sim4 = new FakeSim({ DIM: 37, DIM2: 100, DIM3: 50 });

@@ -58,6 +58,10 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-17, unit + editor tests only (fake SimConnect): "Run code" action through MobiFlight's
+  WASM module: client data areas MobiFlight.Command / MobiFlight.Response, 256-byte strings,
+  MF.Ping / MF.Pong once per connection, MF.SimVars.Set.<code> then MF.DummyCmd. The protocol is
+  taken from the module's documentation and has not met the real module yet. Explorer: `code`.
 - 2026-12-17, editor tests only: rotary defaults tap 25 / hold 10 (every 100 ms); a simvar
   source flows to the key's value actions (typed, Browse or Learn), and back off when the source
   becomes an input event; actions pointed elsewhere by hand are left.

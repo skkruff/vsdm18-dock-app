@@ -188,6 +188,13 @@ The key never changes on press; it changes when the sim reports the new value.
 
 **Lists**: `[ action, action ]` does each in order on one press (e.g. two softkeys).
 
+**Run code** (2026-12-17): `{ "code": "H:kas297b_VsButton" }` runs calculator code in the sim
+through MobiFlight's WASM module (a free add-on in the Community folder, `mobiflight-event-module`):
+H: events and an input event's own actions (`1 (>B:INSTRUMENT_HEADING_BUG_Inc)`), which SimConnect
+cannot send itself. A bare `H:name` or `B:name` is wrapped as `(>H:name)`. It goes over
+SimConnect (the module's client data channel); the module is asked once per connection whether
+it is there, and a key whose module is missing shows the alert.
+
 **Wait** (2026-12-15): `{ "wait": 3000 }` in a list (0-60000 ms): the actions after it run that
 much later, e.g. `[{ "set": 1, "var": … }, { "wait": 3000 }, { "set": 0, "var": … }]`. The rest
 still runs after a page change (a momentary position is not left set); it is dropped when the

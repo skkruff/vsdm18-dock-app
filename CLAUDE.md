@@ -44,8 +44,10 @@ colour, unlit segments). 2026-12-04: save history (last 20 versions per profile,
 dialog) and Undo / Redo in the editor. The user: personal use only (no sharing plans for now);
 no airliners, so no PMDG / Fenix style SDK events needed. 2026-12-05: the Caravan profile is
 complete (user's Documents folder). 2026-12-07: A2A Comanche complete too: third-party aircraft
-from three developers (GotFriends, Black Square, A2A) on SimConnect alone. Stay with SimConnect
-(no H: events, no WASM backend) unless something functional needs it (user, 2026-12-05).
+from three developers (GotFriends, Black Square, A2A) on SimConnect alone. 2026-12-17: H: events
+became a functional need (a KAS 297B's VS mode): the "Run code" action sends calculator code
+through MobiFlight's free WASM module, over SimConnect client data (user's choice; the only
+optional add-on; everything else stays plain SimConnect).
 Status 2026-12-07: all phases of `DESIGN_BRIEF.md` done; the user adds aircraft in the editor as
 they fly them. Pinned, not needed so far (user, 2026-12-07): stepping a value through a sim event
 (`docs/design-notes.md`). The Wait step was built 2026-12-15 (momentary switches).

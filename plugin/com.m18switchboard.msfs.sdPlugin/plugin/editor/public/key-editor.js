@@ -570,10 +570,11 @@ function actionList(key, value, set, opts) {
 
 const ACTION_KINDS = [['none', 'Nothing'], ['cycle', 'Toggle / cycle values'], ['step', 'Step up or down'], ['set', 'Set a value'],
   ['spring', 'Hold a position while pressed (spring-loaded)'], ['event', 'Send a sim event'], ['keys', 'Press a keyboard shortcut'],
-  ['keypad', 'Open a keypad'], ['timer', 'Stopwatch control'], ['wait', 'Wait']];
+  ['keypad', 'Open a keypad'], ['timer', 'Stopwatch control'], ['wait', 'Wait'], ['code', 'Run code (H: event)']];
 function actionKind(a) {
   if (!a) return 'none';
   if (a.wait !== undefined) return 'wait';
+  if (a.code !== undefined) return 'code';
   if (a.keypad !== undefined) return 'keypad';
   if (a.timer !== undefined) return 'timer';
   if (a.keys !== undefined) return 'keys';
@@ -592,7 +593,7 @@ function actionEditor(key, a, set, { allowSpring = true, repeat = false } = {}) 
   box.append(field('Action', select_(kinds, kind, v => {
     const keep = a ? Object.fromEntries(['input', 'var'].filter(f => a[f] !== undefined).map(f => [f, a[f]])) : {};
     const fresh = { none: undefined, cycle: { cycle: [0, 1] }, step: { step: 1 }, set: { set: 1 }, spring: { hold: 1, release: 0 }, event: { event: '' },
-      keys: { keys: '' }, keypad: { keypad: { preset: guessKeypad(key) } }, wait: { wait: 1000 }, timer: { timer: (key.read && key.read.timer) || 'T1', action: 'toggle' } }[v];
+      keys: { keys: '' }, keypad: { keypad: { preset: guessKeypad(key) } }, wait: { wait: 1000 }, code: { code: '' }, timer: { timer: (key.read && key.read.timer) || 'T1', action: 'toggle' } }[v];
     set(fresh && ['cycle', 'step', 'set', 'spring'].includes(v) ? { ...fresh, ...keep } : fresh);
     renderInspector();
   })));
@@ -610,6 +611,15 @@ function actionEditor(key, a, set, { allowSpring = true, repeat = false } = {}) 
   if (kind === 'set') box.append(field('Value', input(a.set, v => setA('set', num(v)), { type: 'number' })));
   // Wait (user, 2026-12-15): the actions after it ("+ then") run this much later, e.g. a
   // momentary switch: set 1, wait 3000, set 0.
+  // Run code (user, 2026-12-17): H: events and other calculator code, through MobiFlight's WASM
+  // module. A bare "H:name" (as manuals list them) is enough.
+  if (kind === 'code') {
+    const codeInput = input(a.code, v => { a.code = v; changed(); }, { placeholder: 'e.g. H:kas297b_VsButton' });
+    box.append(field('Code', el('div', { class: 'inline' }, codeInput,
+      el('button', { title: 'Run it in the sim now, to see what it does', on: { click: async () => {
+        try { const r = await api('POST', '/api/run-code', { code: a.code }); status(`Ran ${r.code}`, 'good'); } catch (e) { status(e.message, 'bad'); }
+      } } }, 'Send now')), 'An H: event (H:name) or calculator code, e.g. 1 (>B:NAME_Inc). Needs MobiFlight\'s WASM module.', 'code'));
+  }
   if (kind === 'wait') box.append(field('Wait (ms)', input(a.wait, v => { const n = num(v); a.wait = n === undefined || Number.isNaN(n) ? 0 : Math.max(0, Math.min(60000, n)); changed(); }, { type: 'number', min: 0, max: 60000, step: 100 }),
     'The actions after it run this much later (up to 60000). They still run if you change page; not if the aircraft changes.', 'wait'));
   if (kind === 'spring') {

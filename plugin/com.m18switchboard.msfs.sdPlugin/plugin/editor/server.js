@@ -9,7 +9,7 @@ const { sourceKey, keySources } = require('../engine');
 const { FONTS, style } = require('../render');
 const { parseShortcut, formatShortcut } = require('../keys');
 const { DEFAULT_LAYOUT, PRESETS, layoutProblems, keypadSpec } = require('../keypad');
-const { validate } = require('../profiles');
+const { validate, codeOf } = require('../profiles');
 
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -266,6 +266,16 @@ function createEditorServer({ store, engine, sim, icons, config, look = {}, appl
       store.writeSettings(s);
       applyLook(s);
       return { ok: true };
+    }],
+    // Runs calculator code now (Send now on a "Run code" action), through MobiFlight's module.
+    ['POST', /^\/api\/run-code$/, async (m, req) => {
+      const { code } = await readBody(req);
+      if (!sim.connected) throw new Error('MSFS is not connected');
+      if (!sim.runCode) throw new Error('running code is not available');
+      const c = codeOf(code);
+      if (!c) throw new Error('no code');
+      await sim.runCode(c);
+      return { ok: true, code: c };
     }],
     ['POST', /^\/api\/learn$/, async (m, req) => { const { kinds } = await readBody(req); return (kinds || []).includes('event') ? learnEvents() : learn(); }],
     // Previews: { keys: { slot: keyDef }, values: { slot: value } } -> { images: { slot: uri } }

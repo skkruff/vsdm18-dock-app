@@ -152,7 +152,7 @@ Patterns found:
 
 ### 6. Limits
 
-- SimConnect only: no H: events, no WASM module (KAP140 buttons via K events instead; button animations not reachable)
+- H: events and B: actions: only through the "Run code" action, which needs MobiFlight's free WASM module (2026-12-17); everything else is plain SimConnect
 - B: (input events): values yes (read, watch, write: toggle / cycle / step / set); their named
   actions (`B:..._Inc`, `_Dec`, `_Toggle`, `_Push`) no: those need calculator code (WASM), like H:
   events. When writing the value misbehaves (Caravan heading bug), use a standard K event or the

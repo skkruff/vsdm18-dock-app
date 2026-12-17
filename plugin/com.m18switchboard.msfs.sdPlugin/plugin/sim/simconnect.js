@@ -13,8 +13,18 @@
 const { EventEmitter } = require('events');
 const {
   open, Protocol, SimConnectConstants, SimConnectPeriod, SimConnectDataType,
-  DataRequestFlag, EventFlag, RawBuffer,
+  DataRequestFlag, EventFlag, RawBuffer, ClientDataPeriod,
 } = require('node-simconnect');
+
+// Calculator code (H: events, B: input event actions, anything RPN) through MobiFlight's WASM
+// module (user, 2026-12-17: a KAS 297B's VS mode answers only to H: events). The module, a free
+// add-on in the Community folder, reads commands from a SimConnect client data area and runs
+// them in the sim, so this stays SimConnect. Protocol (MobiFlight-WASM-Module): string commands
+// of up to 256 bytes in "MobiFlight.Command", answers in "MobiFlight.Response"; "MF.Ping" is
+// answered "MF.Pong"; "MF.SimVars.Set.<code>" runs the code. MobiFlight's own clients send
+// "MF.DummyCmd" after each command, so the same command twice in a row is still seen as new.
+// IDs well clear of the data definitions and requests numbered from 10.
+const MF = { cmdArea: 0x4d460001, respArea: 0x4d460002, def: 0x4d460003, req: 0x4d460004, size: 256, pingMs: 1500 };
 
 const TYPES = {
   bool: { dataType: SimConnectDataType.INT32, read: b => b.readInt32() !== 0 },
@@ -134,6 +144,7 @@ class SimConnectBackend extends EventEmitter {
       this.aircraftPath = undefined;
       this.lastTitle = undefined;
       this._forgetInputs();
+      this.mf = null; // set up again on the next connection
       this.emit('disconnected');
     };
     handle.on('quit', lost);
@@ -368,6 +379,62 @@ class SimConnectBackend extends EventEmitter {
   _forgetInputs() {
     this.inputs.clear();
     this.inputSubs.clear();
+  }
+
+  // ---------- MobiFlight WASM module ----------
+
+  _mfSetup() {
+    if (!this.handle) throw new Error('not connected');
+    if (this.mf && this.mf.handle === this.handle) return this.mf;
+    const h = this.handle;
+    const mf = { handle: h, answered: false, waiting: [] };
+    this._track(h.mapClientDataNameToID('MobiFlight.Command', MF.cmdArea), 'MobiFlight command area');
+    this._track(h.mapClientDataNameToID('MobiFlight.Response', MF.respArea), 'MobiFlight response area');
+    this._track(h.addToClientDataDefinition(MF.def, 0, MF.size, 0, 0), 'MobiFlight string');
+    this._track(h.requestClientData(MF.respArea, MF.req, MF.def, ClientDataPeriod.ON_SET, 0), 'MobiFlight responses');
+    h.on('clientData', r => {
+      if (r.requestID !== MF.req) return;
+      let text = '';
+      try { text = r.data.readString(MF.size).replace(/\0[\s\S]*$/, '').trim(); } catch (e) { return; }
+      if (text === 'MF.Pong') {
+        mf.answered = true;
+        for (const w of mf.waiting.splice(0)) w();
+      }
+    });
+    this.mf = mf;
+    return mf;
+  }
+
+  _mfSend(text) {
+    const buf = Buffer.alloc(MF.size);
+    buf.write(text.slice(0, MF.size - 1), 'utf8');
+    this._track(this.handle.setClientData(MF.cmdArea, MF.def, 0, 0, MF.size, buf), `MobiFlight: ${text}`);
+  }
+
+  // Resolves once the MobiFlight module answers a ping (once per connection), else rejects with
+  // a message saying how to get it.
+  mobiflightReady() {
+    const mf = this._mfSetup();
+    if (mf.answered) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => {
+        mf.waiting = mf.waiting.filter(w => w !== done);
+        reject(new Error('MobiFlight\'s WASM module does not answer: is it in the Community folder? (free, mobiflight-event-module)'));
+      }, MF.pingMs);
+      const done = () => { clearTimeout(t); resolve(); };
+      mf.waiting.push(done);
+      this._mfSend('MF.Ping');
+      this._mfSend('MF.DummyCmd');
+    });
+  }
+
+  // Runs calculator code in the sim, e.g. "(>H:kas297b_VsButton)" or "1 (>B:SOME_KNOB_Inc)".
+  // Checks the module answers first (once per connection).
+  runCode(code) {
+    return this.mobiflightReady().then(() => {
+      this._mfSend(`MF.SimVars.Set.${code}`);
+      this._mfSend('MF.DummyCmd');
+    });
   }
 
   _track(sendId, about) {

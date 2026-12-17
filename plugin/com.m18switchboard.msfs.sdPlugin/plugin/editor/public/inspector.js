@@ -63,6 +63,10 @@ const HELP = {
     + 'reading 0-50 for 50-100 °F: Offset 50, Convert °F → °C). Decimals apply after converting; '
     + 'type the unit under Unit after. Per value texts, state logic, the level bar\'s Empty at / Full at and presses keep the '
     + 'sim\'s own value and units. (A standard simvar can often be read in the unit wanted instead: set its Unit to celsius.)',
+  code: 'Runs calculator code in the sim, for controls SimConnect cannot reach otherwise: H: events (type the name as '
+    + 'the manual lists it, e.g. H:kas297b_VsButton) and an input event\'s own actions (e.g. 1 (>B:INSTRUMENT_HEADING_BUG_Inc)). '
+    + 'It goes through MobiFlight\'s WASM module, a free add-on in the Community folder (mobiflight-event-module); '
+    + 'Send now says if it is missing.',
   wait: 'Pauses an action list: the actions after it ("+ then") run this many milliseconds later. For momentary '
     + 'switches the aircraft does not spring back itself: set 1, Wait 3000, set 0. If you change page meanwhile the rest '
     + 'still runs (so the switch is not left on); if the aircraft changes or MSFS closes, it is dropped.',

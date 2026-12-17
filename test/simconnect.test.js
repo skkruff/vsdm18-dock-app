@@ -27,6 +27,17 @@ class FakeHandle extends EventEmitter {
   addClientEventToNotificationGroup(...a) { return this.rec('addClientEventToNotificationGroup', a); }
   setNotificationGroupPriority(...a) { return this.rec('setNotificationGroupPriority', a); }
   clearNotificationGroup(...a) { return this.rec('clearNotificationGroup', a); }
+  mapClientDataNameToID(...a) { return this.rec('mapClientDataNameToID', a); }
+  addToClientDataDefinition(...a) { return this.rec('addToClientDataDefinition', a); }
+  requestClientData(...a) { return this.rec('requestClientData', a); }
+  setClientData(...a) { return this.rec('setClientData', a); }
+  // The MobiFlight module's commands as strings, and its answer on the response area.
+  mfCommands() { return this.calls.filter(c => c[0] === 'setClientData').map(c => c[6].toString('utf8').replace(/\0[\s\S]*$/, '')); }
+  mfAnswer(text) {
+    const req = this.calls.find(c => c[0] === 'requestClientData')[2];
+    const b = Buffer.alloc(256); b.write(text);
+    this.emit('clientData', { requestID: req, data: new RawBuffer(b) });
+  }
   last(name) { return this.calls.filter(c => c[0] === name).pop(); }
   close() { this.closed = true; this.emit('close'); }
   defIdFor(name) { return this.calls.filter(c => c[0] === 'addToDataDefinition' && c[2] === name).pop()[1]; }
@@ -223,6 +234,26 @@ const C172_PATH = 'd:\\mfs2024\\official2024\\onestore\\asobo-aircraft-c172sp-as
   await sleep(200);
   assert.strictEqual(seen.aircraft.length, 1, 'aircraft announced again after reconnect');
   assert.throws(() => sim.setInput('ELECTRICAL_Avionics_Bus_2', 1), /unknown input event/, 'input list dropped on disconnect');
+
+  // Calculator code through MobiFlight's WASM module (user, 2026-12-17): the channel is mapped on
+  // first use; a ping first (once per connection), then the command, each followed by a dummy.
+  {
+    const run = sim.runCode('(>H:kas297b_VsButton)');
+    assert.deepStrictEqual(handle.calls.filter(c => c[0] === 'mapClientDataNameToID').map(c => c[1]), ['MobiFlight.Command', 'MobiFlight.Response']);
+    assert.deepStrictEqual(handle.mfCommands(), ['MF.Ping', 'MF.DummyCmd'], 'ping first');
+    handle.mfAnswer('MF.Pong');
+    await run;
+    assert.deepStrictEqual(handle.mfCommands().slice(2), ['MF.SimVars.Set.(>H:kas297b_VsButton)', 'MF.DummyCmd']);
+    assert.ok(handle.calls.filter(c => c[0] === 'setClientData').every(c => c[5] === 256 && c[6].length === 256), '256-byte strings');
+    await sim.runCode('(>H:kas297b_ArmButton)');
+    assert.deepStrictEqual(handle.mfCommands().slice(4), ['MF.SimVars.Set.(>H:kas297b_ArmButton)', 'MF.DummyCmd'], 'no second ping');
+    // Without the module: no answer, a clear error.
+    handle.close();
+    handle = new FakeHandle();
+    await sim.connect();
+    await assert.rejects(sim.runCode('(>H:x)'), /MobiFlight's WASM module does not answer/);
+    assert.ok(!handle.mfCommands().some(c => c.startsWith('MF.SimVars.Set')), 'nothing run without the module');
+  }
   sim.close();
 
   console.log('simconnect: PASS');

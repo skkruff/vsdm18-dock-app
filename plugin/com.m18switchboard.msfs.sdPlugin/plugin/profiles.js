@@ -85,6 +85,7 @@ function actionProblems(action, key) {
     out.push('cycle/step/hold/set need something to act on: an input event (read.input or press.input) or a simvar (press.var)');
   }
   if (a.repeatMs !== undefined && !(a.repeatMs >= 20)) out.push('repeat must be at least every 20 ms');
+  if (a.code !== undefined && !String(a.code).trim()) out.push('"Run code" needs the code (e.g. H:kas297b_VsButton)');
   // Wait (user, 2026-12-15): between actions of a list, up to a minute.
   if (a.wait !== undefined && !(typeof a.wait === 'number' && a.wait >= 0 && a.wait <= 60000)) out.push('wait must be 0 to 60000 ms');
   if (a.scale !== undefined && !(typeof a.scale === 'number' && a.scale > 0)) out.push('"sends ×" must be a number above 0');
@@ -105,6 +106,13 @@ const CONVERSIONS = {
   'gal-l': v => v * 3.785411784,
   'l-gal': v => v / 3.785411784,
 };
+
+// Calculator code for a "Run code" action (user, 2026-12-17): a bare H: event or B: action name,
+// as manuals list them ("H:kas297b_VsButton"), is wrapped as "(>H:kas297b_VsButton)".
+function codeOf(c) {
+  const s = String(c || '').trim();
+  return /^[HB]:[A-Za-z0-9_.:-]+$/.test(s) ? `(>${s})` : s;
+}
 
 function levelProblems(L) {
   const out = [];
@@ -220,4 +228,4 @@ function matchProfile(profiles, aircraft) {
   return null;
 }
 
-module.exports = { CONVERSIONS, loadProfiles, matchProfile, validate, isTapHold, KEY_TYPES, LOOKS };
+module.exports = { CONVERSIONS, codeOf, loadProfiles, matchProfile, validate, isTapHold, KEY_TYPES, LOOKS };

@@ -35,6 +35,8 @@ class FakeSim extends EventEmitter {
     return () => vars.forEach(v => this.varSubs.get(v.name).delete(cb));
   }
   send(a) { this.sent.push(a); }
+  // Calculator code through MobiFlight (runCode); noModule makes it fail as without the module.
+  runCode(code) { if (this.noModule) return Promise.reject(new Error('MobiFlight module does not answer')); (this.codes = this.codes || []).push(code); return Promise.resolve(); }
   // Sim events as they fire (Learn for events): fireEvent(name, value) reports one.
   observeEvents(names, cb) {
     this.eventWatch = { names: new Set(names), cb };

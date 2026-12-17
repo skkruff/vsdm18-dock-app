@@ -788,6 +788,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.waitForSelector('#inspector p:has-text("The keypad layout is locked")');
     await page.click('.tab:nth-child(2)');
 
+    // Rotary defaults: tap 25, hold 10 (user, 2026-12-17). A simvar source flows to the actions
+    // (user, 2026-12-17), typed or chosen; back to an input event takes it away again; an action
+    // pointed elsewhere by hand stays.
+    await page.click(slot(8));
+    await page.click('#inspector details:has(textarea.json) summary');
+    await page.fill('#inspector textarea.json', JSON.stringify({ type: 'button', label: 'KNOB' }));
+    await page.click('#inspector button:has-text("Apply JSON")');
+    await page.selectOption('#inspector select >> nth=0', 'rotary');
+    const k8 = () => page.evaluate(() => S.profile.pages[S.page].keys[8]);
+    assert.deepStrictEqual((await k8()).press, { tap: { step: 25, min: 0, max: 100, wrap: true }, hold: { step: 10, min: 0, max: 100, wrap: true, repeatMs: 100 } });
+    await page.selectOption(`${fld('info', 'Source')} select`, 'var');
+    await page.fill(`${sec('info')} input[placeholder^="e.g. NAV"]`, 'L:Knob');
+    await page.keyboard.press('Tab');
+    let kp = (await k8()).press;
+    assert.deepStrictEqual([kp.tap.var, kp.hold.var], [{ var: 'L:Knob', unit: 'number' }, { var: 'L:Knob', unit: 'number' }], 'typed simvar flows to tap and hold');
+    await page.waitForSelector(`${sec('press')} .field:has(> span:text-is("Acts on")) select >> nth=0`);
+    assert.strictEqual(await page.inputValue(`${sec('press')} .field:has(> span:text-is("Acts on")) select >> nth=0`), 'var', 'shown in Function');
+    await page.evaluate(() => { S.profile.pages[S.page].keys[8].press.hold.var = { var: 'L:Other', unit: 'number' }; renderInspector(); });
+    await page.fill(`${sec('info')} input[placeholder^="e.g. NAV"]`, 'L:Knob2');
+    await page.keyboard.press('Tab');
+    kp = (await k8()).press;
+    assert.deepStrictEqual([kp.tap.var.var, kp.hold.var.var], ['L:Knob2', 'L:Other'], 'a hand-set target stays');
+    await page.selectOption(`${fld('info', 'Source')} select`, 'input');
+    kp = (await k8()).press;
+    assert.deepStrictEqual([kp.tap.var, kp.hold.var.var], [undefined, 'L:Other'], 'back to the input event');
+
     // Wait (user, 2026-12-15): an action in a "+ then" list; the rest runs later.
     await page.click(slot(8));
     await page.click('#inspector details:has(textarea.json) summary');

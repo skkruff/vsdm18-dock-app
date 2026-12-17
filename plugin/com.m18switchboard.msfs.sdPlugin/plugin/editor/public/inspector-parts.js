@@ -250,19 +250,28 @@ function sourceEditor(read, onChange, { allowNone = false, unit = 'number' } = {
       el('button', { title: 'Search this aircraft\'s input events, with their current values', on: { click: () => browse('inputs', c => set({ input: c.name })) } }, 'Browse…'))));
   } else if (kind === 'var') {
     const testOut = el('span', { class: 'muted' });
-    const unitInput = input(read.unit, v => { read.unit = v; changed(); }, { list: 'unitList' });
+    // Typing reports the source too (onChange returning true: the key's actions follow it, so the
+    // inspector is redrawn when the field is left, to show them; user 2026-12-17).
+    let follow = false;
+    const typed = () => { if (onChange(read) === true) follow = true; changed(); };
+    const redrawIfFollowed = () => { if (follow) { follow = false; renderInspector(); } };
+    const unitInput = input(read.unit, v => { read.unit = v; typed(); }, { list: 'unitList' });
+    unitInput.addEventListener('change', redrawIfFollowed);
     // A typed name the SDK knows brings its unit while the unit is still the default: "number"
     // gives a value in the SI base unit (FUEL LEFT QUANTITY in cubic metres, not gallons; user
     // report 2026-11-03).
-    const nameInput = input(read.var, v => { read.var = v; changed(); }, { placeholder: 'e.g. NAV ACTIVE FREQUENCY:1' });
+    const nameInput = input(read.var, v => { read.var = v; typed(); }, { placeholder: 'e.g. NAV ACTIVE FREQUENCY:1' });
     nameInput.addEventListener('change', async () => {
-      if (read.unit && read.unit !== 'number') return;
-      const c = await catalogSimvar(read.var);
-      if (!c || !c.unit || c.unit === read.unit) return;
-      read.unit = c.unit;
-      unitInput.value = c.unit;
-      testOut.textContent = `unit from the SDK: ${c.unit}`;
-      changed();
+      if (!read.unit || read.unit === 'number') {
+        const c = await catalogSimvar(read.var);
+        if (c && c.unit && c.unit !== read.unit) {
+          read.unit = c.unit;
+          unitInput.value = c.unit;
+          testOut.textContent = `unit from the SDK: ${c.unit}`;
+          typed();
+        }
+      }
+      redrawIfFollowed();
     });
     box.append(field('Simvar', el('div', { class: 'inline' },
       nameInput,

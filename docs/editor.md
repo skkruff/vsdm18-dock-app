@@ -135,8 +135,11 @@ never touches this folder: shipped profiles are copied in only when you don't ha
     default) makes sure the keys go to the sim. **Send now** tries it. Shortcuts the browser keeps
     (Ctrl+W, Ctrl+T, Ctrl+N) can't be recorded: type them.
   - **Function** (what a press does): a new key starts as a button that holds a position while
-    pressed; made a Toggle it starts with toggle / cycle 0, 1, a Rotary with step and ramp (only
-    while that starting press is untouched). Choices: toggle / cycle, step (min / max, wrap), set, hold a position while pressed
+    pressed; made a Toggle it starts with toggle / cycle 0, 1, a Rotary with step 25 on a tap and
+    10 every 100 ms on a hold (only while that starting press is untouched). With a **simvar
+    source** (A: or L:), toggle / step / set / spring-loaded actions act on that simvar too
+    (2026-12-17): those with no target of their own, or still following the previous simvar
+    source; back to an input event source takes them back. A target set by hand stays. Choices: toggle / cycle, step (min / max, wrap), set, hold a position while pressed
     (spring-loaded, with release value and repeat), a sim event, a keyboard shortcut, a keypad or
     a stopwatch control. **+ then** adds another action done after it (e.g. two softkeys).
     **Wait** (an action, 2026-12-15) makes the actions after it run that many ms later, e.g. a

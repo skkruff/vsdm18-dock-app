@@ -81,7 +81,8 @@ function renderKeyEditor(box, key, slot) {
 const DEFAULT_PRESS = {
   switch: () => ({ cycle: [0, 1] }),
   button: () => ({ hold: 1, release: 0 }),
-  rotary: () => ({ tap: { step: 10, min: 0, max: 100, wrap: true }, hold: { step: 5, min: 0, max: 100, wrap: true, repeatMs: 100 } }),
+  // Tap 25, hold 10 every 100 ms (user, 2026-12-17).
+  rotary: () => ({ tap: { step: 25, min: 0, max: 100, wrap: true }, hold: { step: 10, min: 0, max: 100, wrap: true, repeatMs: 100 } }),
 };
 // Presses the editor filled in itself. While one is still untouched (the same object, unchanged),
 // changing type swaps it for the new type's, or drops it for a readout or decorative key; a
@@ -92,7 +93,39 @@ function prefillPress(type) {
   if (p) PREFILLED.add(p);
   return p;
 }
-const untouchedPress = p => !!p && PREFILLED.has(p) && Object.values(DEFAULT_PRESS).some(d => JSON.stringify(d()) === JSON.stringify(p));
+// Compared without the simvar it may have been pointed at (followSource).
+const withoutVar = p => JSON.stringify(p, (k, v) => (k === 'var' ? undefined : v));
+const untouchedPress = p => !!p && PREFILLED.has(p) && Object.values(DEFAULT_PRESS).some(d => JSON.stringify(d()) === withoutVar(p));
+
+// Actions that change a value: toggle / cycle, step, set, spring-loaded (by-state cases too).
+function valueActions(key) {
+  const out = [];
+  const walk = p => {
+    if (!p) return;
+    if (Array.isArray(p)) return p.forEach(walk);
+    if (isTapHoldPress(p)) { walk(p.tap); walk(p.hold); return; }
+    if (p.cycle || p.step !== undefined || p.set !== undefined || typeof p.hold === 'number') out.push(p);
+  };
+  walk(key.press);
+  for (const c of key.pressWhen || []) walk(c.press);
+  return out;
+}
+// The key's actions follow its source (user, 2026-12-17): a simvar source (A: or L:) makes the
+// actions that have no target of their own, or were following the previous simvar source, act on
+// it; going back to an input event source takes those back to the key's input event. Actions
+// pointed elsewhere by hand are left alone.
+// Returns whether any action changed.
+function followSource(key, old, now) {
+  const wasVar = old && old.var !== undefined;
+  const following = a => wasVar && a.var && a.var.var === old.var;
+  let moved = false;
+  for (const a of valueActions(key)) {
+    if (now && now.var !== undefined) {
+      if (!a.input && (!a.var || following(a))) { a.var = { var: now.var, unit: now.unit || 'number' }; moved = true; }
+    } else if (following(a)) { delete a.var; moved = true; }
+  }
+  return moved;
+}
 
 function setType(key, v) {
   key.type = v;
@@ -101,6 +134,7 @@ function setType(key, v) {
   if (!key.press || untouchedPress(key.press)) {
     const p = prefillPress(v);
     if (p) key.press = p; else delete key.press;
+    if (p) followSource(key, undefined, key.read);
   }
   if (v === 'rotary' && key.suffix === undefined) key.suffix = '%';
 }
@@ -147,13 +181,17 @@ const isTapHoldPress = p => !!p && !Array.isArray(p) && (p.tap !== undefined || 
 
 function infoSection(key) {
   const out = [];
+  let prev = key.read ? clone(key.read) : undefined; // what the actions may be following
   out.push(sourceEditor(key.read, r => {
     if (r) key.read = r; else delete key.read;
+    const moved = followSource(key, prev, r);
+    prev = r ? clone(r) : undefined;
     // A simvar chosen from the catalog brings a sensible number format for an unformatted readout.
     if (r && r.hint && (key.type === 'readout' || key.type === 'rotary')) {
       for (const k of ['decimals', 'pad', 'format']) if (r.hint[k] !== undefined && key[k] === undefined) key[k] = r.hint[k];
     }
     if (r) delete r.hint;
+    return moved;
   }, { allowNone: key.type !== 'readout' || !!key.logic }));
   if (key.type === 'readout') {
     out.push(field('State logic', el('input', { type: 'checkbox', checked: key.logic ? true : null, on: { change: e => {

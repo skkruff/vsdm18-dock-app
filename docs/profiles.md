@@ -83,7 +83,8 @@ fonts; characters the 7-segment font lacks (`,` `/` `%`) are drawn in the defaul
   switch profiles with `text` still work (read as `sublabels`); the editor moves it over.
 - **decimals**, **pad**: readout number format (`decimals: 3` -> 124.655, `pad: 4` -> 0007).
 - **convert** (readouts, rotaries and value layers, 2026-12-04): the number shown in other units:
-  `f-c`, `c-f`, `inhg-hpa`, `hpa-inhg`, `lb-kg`, `kg-lb`, `gal-l` (US gallons), `l-gal`.
+  `f-c`, `c-f`, `inhg-hpa`, `hpa-inhg`, `lb-kg`, `kg-lb`, `gal-l` (US gallons), `l-gal`, `m-ft`,
+  `ft-m` (2026-12-17).
   Decimals apply after converting. **offset** (2026-12-07) is added first: a knob reading 0-50
   for 50-100 °F is `"offset": 50, "convert": "f-c"`. Only the shown number changes: `text` / `states` /
   `sublabels` per value, state logic, `levelMin` / `levelMax` and presses use the sim's value.

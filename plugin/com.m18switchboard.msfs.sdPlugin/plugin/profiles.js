@@ -105,6 +105,10 @@ const CONVERSIONS = {
   'kg-lb': v => v / 0.45359237,
   'gal-l': v => v * 3.785411784,
   'l-gal': v => v / 3.785411784,
+  // A Black Square pressurization goal is kept in metres (-304.8 to 4572 = -1000 to 15000 ft;
+  // user, 2026-12-17).
+  'm-ft': v => v / 0.3048,
+  'ft-m': v => v * 0.3048,
 };
 
 // Calculator code for a "Run code" action (user, 2026-12-17): a bare H: event or B: action name,

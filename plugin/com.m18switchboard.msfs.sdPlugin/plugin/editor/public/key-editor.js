@@ -144,7 +144,8 @@ const READOUT_ONLY = ['logic', 'logicFaces'];
 const FORMAT = ['decimals', 'pad', 'format', 'prefix', 'suffix', 'text', 'hideValue', 'stateBar', 'valueFont', 'valueColor', 'convert', 'offset'];
 // Unit conversions for the number shown (engine CONVERSIONS, profiles.js).
 const CONVERT_NAMES = [['', 'None'], ['f-c', '°F → °C'], ['c-f', '°C → °F'], ['inhg-hpa', 'inHg → hPa'], ['hpa-inhg', 'hPa → inHg'],
-  ['lb-kg', 'lb → kg'], ['kg-lb', 'kg → lb'], ['gal-l', 'US gal → litres'], ['l-gal', 'litres → US gal']];
+  ['lb-kg', 'lb → kg'], ['kg-lb', 'kg → lb'], ['gal-l', 'US gal → litres'], ['l-gal', 'litres → US gal'],
+  ['m-ft', 'metres → feet'], ['ft-m', 'feet → metres']];
 const LEGACY = ['armed', 'activeIs', 'armedIs', 'activeOr', 'armedOr'];
 const KEYPAD_ONLY = ['role', 'digit', 'vfr'];
 function unusedFields(key) {

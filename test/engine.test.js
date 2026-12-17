@@ -564,6 +564,8 @@ const text = uri => decodeURIComponent(uri);
   assert.strictEqual(formatValue({ convert: 'f-c', decimals: 1 }, 50), '10.0');
   assert.strictEqual(formatValue({ convert: 'f-c' }, 32.4), '0', 'no "-0"');
   assert.strictEqual(formatValue({ convert: 'inhg-hpa' }, 29.92), '1013');
+  assert.strictEqual(formatValue({ convert: 'm-ft' }, -304.8), '-1000', 'metres to feet');
+  assert.strictEqual(formatValue({ convert: 'm-ft' }, 4572), '15000');
   assert.strictEqual(formatValue({ convert: 'f-c', text: { 100: 'HOT' } }, 100), 'HOT');
   // Offset (user, 2026-12-07): added before converting (a knob reading 0-50 for 50-100 °F).
   assert.strictEqual(formatValue({ offset: 50, convert: 'f-c', suffix: '°C' }, 0), '10°C');

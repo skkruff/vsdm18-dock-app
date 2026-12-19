@@ -18,7 +18,10 @@ not need changing.
 
 - **match**: case-insensitive regexes per aircraft field. `path` is the aircraft.cfg path (best:
   it names the package), `title` the preset/livery title, `atcModel` the ATC model key (e.g.
-  `ATCCOM.AC_MODEL C172.0.text`). Any hit selects the profile; files are tried alphabetically.
+  `ATCCOM.AC_MODEL C172.0.text`). Any hit selects the profile; the most specific hit wins
+  (2026-12-19): a title match beats an ATC model match, which beats a path match; equal hits go
+  alphabetically by file. So a variant sharing a folder with another (the Vixxen with analogue
+  instruments) gets its own profile by matching its title, while the other matches the folder.
 - **banner**: one or two lines announced across the panel when the aircraft loads (e.g.
   `["C172", "G1000"]`), with the MSFS logo icon in the centre key.
 - **fallback: true** instead of `match`: used when nothing else matches (the generic profile).

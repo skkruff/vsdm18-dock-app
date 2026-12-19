@@ -59,6 +59,20 @@ function bindSettings() {
     upd();
     status(`Added aircraft folder "${folder}"`, 'good');
   });
+  // A variant in the same folder as another (user, 2026-12-19: the Vixxen with analogue
+  // instruments): matched by its title, which wins over a folder match. Written as a pattern, so
+  // brackets and dots in the title are escaped.
+  $('#fillTitle').addEventListener('click', () => {
+    const a = S.sim.aircraft || {};
+    if (!a.title) return status('No aircraft loaded in MSFS', 'bad');
+    const pattern = a.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const now = lines($('#mTitle').value);
+    if (now.includes(pattern)) return status(`Already matches the title "${a.title}"`, 'good');
+    $('#mTitle').value = [...now, pattern].join('\n');
+    $('#mTitleRow').hidden = false;
+    upd();
+    status(`Added the title "${a.title}": shorten it to the part all its liveries share`, 'good');
+  });
   // On the dock itself, sliding as when the aircraft loads (user, 2026-11-17); the dock picture shows
   // it too.
   $('#previewAnnouncement').addEventListener('click', async () => {

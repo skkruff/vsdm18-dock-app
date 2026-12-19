@@ -54,6 +54,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const pathNow = (await page.inputValue('#mPath')).split('\n');
     assert.strictEqual(pathNow[0], 'something_else', 'kept');
     assert.ok(pathNow.length === 2 || /not reported/.test(await page.textContent('.status')), `added (${pathNow})`);
+    // Add loaded variant (user, 2026-12-19): the loaded title as a pattern, the Title field shown.
+    await page.click('#fillTitle');
+    assert.ok(await page.isVisible('#mTitle'), 'title shown once used');
+    const title = await page.evaluate(() => S.sim.aircraft.title);
+    assert.strictEqual(await page.inputValue('#mTitle'), title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    assert.ok(await page.evaluate(() => (S.profile.match.title || []).length === 1), 'in the profile');
     h.engine.announceAircraftMs = 600; // the harness makes announcements 1 ms long
     await page.click('#previewAnnouncement');
     await sleep(200);

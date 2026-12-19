@@ -221,15 +221,22 @@ function loadProfiles(dir) {
 
 // match: { path: [...], title: [...], atcModel: [...] }, each a list of case-insensitive regexes.
 // Any hit on any field selects the profile. The first profile that matches wins.
+// The most specific match wins (user, 2026-12-19: two Vixxen variants in one folder, the
+// analogue one with another autopilot): a title match beats an ATC model match, which beats a
+// folder (path) match; equal matches go by file order. The fallback profile only when nothing
+// matches.
+const MATCH_RANK = { title: 3, atcModel: 2, path: 1 };
 function matchProfile(profiles, aircraft) {
+  let best = null, bestRank = 0, fallback = null;
   for (const p of profiles) {
-    if (p.fallback) return p;
-    for (const [field, patterns] of Object.entries(p.match)) {
+    if (p.fallback) { fallback = fallback || p; continue; }
+    for (const [field, patterns] of Object.entries(p.match || {})) {
       const value = aircraft[field];
-      if (value && patterns.some(re => new RegExp(re, 'i').test(value))) return p;
+      const rank = MATCH_RANK[field] || 1;
+      if (rank > bestRank && value && (patterns || []).some(re => new RegExp(re, 'i').test(value))) { best = p; bestRank = rank; }
     }
   }
-  return null;
+  return best || fallback;
 }
 
 module.exports = { CONVERSIONS, codeOf, loadProfiles, matchProfile, validate, isTapHold, KEY_TYPES, LOOKS };

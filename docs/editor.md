@@ -20,7 +20,8 @@ never touches this folder: shipped profiles are copied in only when you don't ha
   `history\<profile>\` beside the profiles folder (the version on disk before the first save is
   kept too). **Open** shows one in the editor, on the same page and key, as unsaved changes: Save
   to keep it, Undo to go back.
-- **Aircraft Profile**: name, File ID, the two announcement lines shown when the aircraft loads
+- **Aircraft Profile** (matching, 2026-12-19: **Add loaded variant** adds the loaded aircraft's
+  title; a title match wins over a folder match, for variants sharing a folder): name, File ID, the two announcement lines shown when the aircraft loads
   (**Preview Announcement** plays it on the dock, sliding as on loading), and the file paths it
   matches (part of the aircraft's path, e.g. its folder; one per line). "Add loaded aircraft" adds the loaded aircraft's folder, keeping the others. Title and ATC model matching still
   work in profile files but show only for a profile that uses them (file path is enough, even for

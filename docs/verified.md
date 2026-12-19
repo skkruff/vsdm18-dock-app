@@ -58,6 +58,9 @@ means read in SDK/library code but not run on the hardware or sim. **Assumed** m
   is held UP by hand while pressing START, and both are released together. The sim's 2.8 s
   self-reset stands in for the hand you cannot use with a mouse; "hold while pressed" on the L: var
   is the real procedure.
+- 2026-12-19, unit + editor tests only: profile matching picks the most specific hit (title,
+  then ATC model, then path; ties alphabetical), and "Add loaded variant" adds the loaded title.
+  For the user's Vixxen variant with analogue instruments (same folder, another autopilot).
 - 2026-12-17, user (sim + dock): "Run code" works: H: events through MobiFlight's WASM module
   (module only, no Connector running). Same day: Black Square's L:var_pressurizationGoal is in
   metres (-304.8 to 4572), the manual's -1000 to 15000 is feet: Convert gained metres / feet.

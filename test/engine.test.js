@@ -760,6 +760,25 @@ const text = uri => decodeURIComponent(uri);
     assert.throws(() => validate({ id: 'x', match: {}, pages: [{ keys: { 0: { type: 'button', press: { code: ' ' } } } }] }, 'x'), /"Run code" needs the code/);
   }
 
+  // Matching (user, 2026-12-19): the most specific match wins, title over ATC model over folder;
+  // equal ones by file order; the fallback only when nothing matches.
+  {
+    const { matchProfile } = require(path.join(pluginDir, 'plugin', 'profiles'));
+    const glass = { id: 'a-vixxen', match: { path: ['aeroprakt-vixxen'] } };
+    const analog = { id: 'b-vixxen-analog', match: { title: ['analog'] } };
+    const byModel = { id: 'c-model', match: { atcModel: ['A32'] } };
+    const generic = { id: 'generic', fallback: true };
+    const all = [glass, analog, byModel, generic];
+    const ac = title => ({ title, atcModel: 'A32', path: 'SimObjects\\Airplanes\\aeroprakt-vixxen\\aircraft.cfg' });
+    assert.strictEqual(matchProfile(all, ac('Vixxen Analog Red')).id, 'b-vixxen-analog', 'title beats folder');
+    assert.strictEqual(matchProfile(all, ac('Vixxen Glass')).id, 'c-model', 'ATC model beats folder');
+    assert.strictEqual(matchProfile([glass, analog, generic], ac('Vixxen Glass')).id, 'a-vixxen', 'folder when nothing more specific');
+    assert.strictEqual(matchProfile([generic, glass], ac('X')).id, 'a-vixxen', 'fallback only when nothing matches');
+    assert.strictEqual(matchProfile(all, { title: 'C172', atcModel: 'C172', path: 'asobo' }).id, 'generic');
+    const glass2 = { id: 'z-other', match: { path: ['vixxen'] } };
+    assert.strictEqual(matchProfile([glass, glass2], ac('Y')).id, 'a-vixxen', 'equal matches: file order');
+  }
+
   // Dimmers (user, 2026-10-30): cycle from a value not in the list, step with wrap, tap vs hold-to-ramp.
   {
     const sim4 = new FakeSim({ DIM: 37, DIM2: 100, DIM3: 50 });
